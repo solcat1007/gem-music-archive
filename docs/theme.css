@@ -20,6 +20,26 @@ body {
   overflow-x: hidden;
 }
 
+/* 模糊背景层改为拉伸定位，避免 200% 宽度在移动端撑开布局视口 */
+#music_bg {
+  left: -12vw !important;
+  right: -12vw !important;
+  width: auto !important;
+  top: -12vh !important;
+  bottom: -12vh !important;
+  height: auto !important;
+}
+#music_bg::before {
+  left: -12vw !important;
+  right: -12vw !important;
+  width: auto !important;
+  top: -12vh !important;
+  bottom: -12vh !important;
+  height: auto !important;
+}
+
+#heoMusic-page .aplayer-info .aplayer-time .aplayer-time-inner { max-width: 100%; box-sizing: border-box; }
+
 html { scroll-behavior: smooth; }
 
 /* 播放器下方 · 紫色律动可视化条 */
