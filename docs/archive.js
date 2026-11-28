@@ -13,12 +13,14 @@ const ALBUMS = [
   { slug: "18", name: "18...", year: 2009, type: "录音室专辑", blurb: "首张录音室专辑，《A.I.N.Y.》即出自此碟，唱出十八岁的锋芒。" },
   { slug: "mysecret", name: "MySecret", year: 2010, type: "录音室专辑", blurb: "第二张录音室专辑，《寂寞星球的玫瑰》《我的秘密》写下少女心事。" },
   { slug: "xposed", name: "Xposed", year: 2012, type: "录音室专辑", blurb: "第三张录音室专辑，凭此入围金曲奖最佳国语女歌手，《泡沫》成代表作。" },
-  { slug: "newheartbeat", name: "新的心跳", year: 2015, type: "录音室专辑", blurb: "同名主打与《来自天堂的魔鬼》传唱度极高的全创作专辑。" },
+  { slug: "newheartbeat", name: "新的心跳", year: 2015, type: "录音室专辑", blurb: "第五张录音室专辑，《来自天堂的魔鬼》《查克靠近》《再见》传唱度极高。" },
   { slug: "cityzoo", name: "摩天动物园", year: 2019, type: "录音室专辑", blurb: "获第 31 届金曲奖评审团奖，《句号》《多美丽》构筑都市寓言。" },
   { slug: "revelation", name: "启示录", year: 2022, type: "录音室专辑", blurb: "第八张全创作专辑，十四封「信件」串起连续剧式概念叙事。" },
-  { slug: "revelacion", name: "Revelación", year: 2023, type: "专辑", blurb: "《启示录》西语版企划，向西语世界发出的一封回信。" },
-  { slug: "iamgloria", name: "I AM GLORIA", year: 2025, type: "重录专辑", blurb: "重录专辑，标志创作自主阶段的全新起点。" },
-  { slug: "singles", name: "单曲 / OST 精选", year: 2026, type: "单曲合辑", blurb: "跨越电影、动画、电竞与综艺的高传唱度单曲与影视 OST。" },
+  { slug: "time", name: "T.I.M.E.", year: 2023, type: "EP", blurb: "2023 迷你专辑，翻唱《唯一》《情人》并向经典致敬。" },
+  { slug: "revelacion", name: "Revelación", year: 2023, type: "专辑", blurb: "《启示录》西语版企划，向西语世界发出的一封回信（曲目陆续收录中）。" },
+  { slug: "iamgloria", name: "I AM GLORIA", year: 2025, type: "重录专辑", blurb: "重录专辑，标志创作自主阶段的全新起点（曲目陆续收录中）。" },
+  { slug: "covers", name: "翻唱 / 现场", year: 2014, type: "翻唱精选", blurb: "《我是歌手第二季》舞台与演唱会现场的高光翻唱时刻。" },
+  { slug: "singles", name: "单曲 / OST 精选", year: 2026, type: "单曲合辑", blurb: "跨越电影、电视剧、综艺的高传唱度单曲与影视 OST。" },
 ];
 
 /* ---------- 状态 ---------- */
