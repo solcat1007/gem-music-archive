@@ -20,6 +20,12 @@ body {
   overflow-x: hidden;
 }
 
+/* 预留播放器占位高度，避免播放器初始化时下方内容位移（CLS） */
+#heoMusic-page {
+  height: calc(100dvh - 170px);
+  min-height: 320px;
+}
+
 /* 模糊背景层改为拉伸定位，避免 200% 宽度在移动端撑开布局视口 */
 #music_bg {
   left: -12vw !important;
