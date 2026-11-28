@@ -6,6 +6,22 @@
 
 const MEMP_JSON = "docs/memp.json";
 const FAV_KEY = "gem-favs";
+const HOWLER_SRC = "https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js";
+
+/* Howler 懒加载：首次播放才拉取，缩短首屏阻塞 */
+let howlerPromise = null;
+function loadHowler() {
+  if (window.Howl) return Promise.resolve();
+  if (howlerPromise) return howlerPromise;
+  howlerPromise = new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = HOWLER_SRC;
+    s.onload = resolve;
+    s.onerror = resolve;
+    document.head.appendChild(s);
+  });
+  return howlerPromise;
+}
 
 /* ---------- 专辑元数据（与 memp.json 共用 albumSlug） ---------- */
 const ALBUMS = [
@@ -70,6 +86,14 @@ Player.prototype = {
     index = typeof index === "number" ? index : self.index;
     const data = self.playlist[index];
     if (!data) return;
+
+    if (typeof Howl === "undefined") {
+      loadHowler().then(() => {
+        if (window.Howler) Howler.volume(state.vol || 0.8);
+        self.play(index);
+      });
+      return;
+    }
 
     let sound = data.howl;
     if (!sound) {
@@ -145,7 +169,8 @@ Player.prototype = {
   },
 
   volume(val) {
-    Howler.volume(val);
+    state.vol = val;
+    if (window.Howler) Howler.volume(val);
     volume.value = Math.round(val * 100);
   },
 
@@ -647,13 +672,16 @@ fetch(MEMP_JSON)
     }
 
     player = new Player(songs, start);
-    Howler.volume(0.8);
+    state.vol = 0.8;
     volume.value = 80;
 
     renderPlaylist();
-    renderLibrary();
-    renderAlbums();
     bindEvents();
+    /* 分片渲染，减少主线程长任务 */
+    setTimeout(() => {
+      renderLibrary();
+      renderAlbums();
+    }, 0);
 
     /* 初始化展示（不自动播放，等待用户手势） */
     const s = songs[start];
