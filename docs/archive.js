@@ -116,7 +116,7 @@ function renderAlbums() {
   albumTrack.innerHTML = ALBUMS.map(
     (a) =>
       '<article class="album-card reveal" data-name="' + a.name + '">' +
-      '<img src="images/covers/' + a.slug + '.svg" alt="' + a.name + ' 封面" width="600" height="600" loading="lazy">' +
+      '<img src="images/covers/' + a.slug + '.jpg" alt="' + a.name + ' 封面" width="800" height="800" loading="lazy">' +
       "<h3>" + a.name + "</h3>" +
       '<div class="album-meta"><span>' + a.year + " · " + a.type + "</span><span>档案收录 " + (counts[a.slug] || 0) + " 首</span></div>" +
       '<p class="album-blurb">' + a.blurb + "</p></article>"
