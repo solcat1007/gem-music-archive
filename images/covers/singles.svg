@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#241246"/><stop offset="1" stop-color="#9d174d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#e879f9" stop-opacity="0.32"/><stop offset="1" stop-color="#e879f9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <rect width="600" height="600" fill="url(#glow)"/>
+  <ellipse cx="300" cy="270" rx="170" ry="90" fill="none" stroke="#e879f9" stroke-width="18" opacity="0.85" transform="rotate(-18 300 270)"/><circle cx="300" cy="270" r="66" fill="#e879f9" opacity="0.75"/><circle cx="446" cy="212" r="22" fill="#e879f9"/>
+  <text x="52" y="512" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="40" font-weight="700" fill="#ffffff" opacity="0.96">单曲 / OST 精选</text>
+  <text x="54" y="552" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="22" letter-spacing="6" fill="#ffffff" opacity="0.62">G.E.M. · 2026</text>
+</svg>

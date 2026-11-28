@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="G.E.M. 邓紫棋音乐档案馆 —— 以音乐播放器为核心的静态粉丝档案站，收录专辑时间轴、全部歌曲与演艺里程碑。">
+  <meta name="theme-color" content="#0b0614">
+  <meta property="og:title" content="G.E.M. 邓紫棋音乐档案馆">
+  <meta property="og:description" content="专辑时间轴 · 全部歌曲 · 演艺里程碑 · 紫色律动播放器">
+  <meta property="og:type" content="website">
+  <title>G.E.M. 邓紫棋音乐档案馆</title>
+  <link rel="icon" href="images/favicon.svg">
+  <link rel="stylesheet" href="docs/player.css">
+</head>
+<body>
+
+<header class="site-head">
+  <a class="brand" href="#player">
+    <span class="brand-logo" aria-hidden="true"></span>
+    <span class="brand-text">G.E.M. 音乐档案馆</span>
+  </a>
+  <nav class="site-nav">
+    <a href="#player">播放台</a>
+    <a href="#albums">专辑</a>
+    <a href="#library">曲库</a>
+    <a href="#milestones">里程碑</a>
+  </nav>
+</header>
+
+<main>
+  <!-- ============ 播放台 ============ -->
+  <section id="player" class="section player-section">
+    <div class="section-head">
+      <h2>播放台</h2>
+      <p>全部曲目来自 GitHub Releases，经 jsDelivr CDN 加速分发</p>
+    </div>
+
+    <div class="player-card">
+      <div class="player-grid">
+        <div class="cover-wrap">
+          <img id="npCover" src="images/covers/singles.svg" alt="当前播放封面" width="600" height="600">
+          <button id="favBtn" class="icon-btn fav-btn" title="收藏这首歌" aria-label="收藏">♡</button>
+        </div>
+
+        <div class="np-meta">
+          <div class="np-tags">
+            <span class="tag" id="npAlbum">—</span>
+            <span class="tag" id="npYear">—</span>
+          </div>
+          <h3 class="np-name" id="npName">选择一首歌开始播放</h3>
+          <div class="np-artist" id="npArtist">G.E.M. 邓紫棋</div>
+          <p class="np-blurb" id="npBlurb">音乐档案馆收录 32 首代表作，覆盖 2008—2026。</p>
+        </div>
+
+        <div class="lrc-panel">
+          <div class="lrc-head">歌词 · LRC</div>
+          <div id="lrcBox"><div id="lrcInner"></div></div>
+        </div>
+      </div>
+
+      <div class="wave-wrap">
+        <canvas id="waveCanvas"></canvas>
+      </div>
+
+      <div class="controls">
+        <div class="ctrl-buttons">
+          <button id="prevBtn" class="icon-btn" title="上一曲 (←)" aria-label="上一曲">
+            <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
+          </button>
+          <button id="playBtn" class="icon-btn icon-main" title="播放 (空格)" aria-label="播放">
+            <svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>
+          </button>
+          <button id="pauseBtn" class="icon-btn icon-main" title="暂停 (空格)" aria-label="暂停" style="display:none">
+            <svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+          </button>
+          <button id="nextBtn" class="icon-btn" title="下一曲 (→)" aria-label="下一曲">
+            <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+          </button>
+        </div>
+
+        <div class="progress-wrap">
+          <div class="times"><span id="timer">0:00</span><span id="duration">0:00</span></div>
+          <div class="progress-track" id="progressTrack" role="slider" aria-label="播放进度" tabindex="0">
+            <div class="progress-fill" id="progress"></div>
+            <div class="progress-thumb" id="progressThumb"></div>
+          </div>
+        </div>
+
+        <div class="volume-wrap" title="音量 (↑ / ↓)">
+          <svg class="vol-ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 010 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="range" id="volume" min="0" max="100" value="80" aria-label="音量">
+        </div>
+
+        <div class="ctrl-extra">
+          <button id="playlistBtn" class="pill-btn">播放列表</button>
+          <button id="waveBtn" class="pill-btn">可视化</button>
+        </div>
+      </div>
+
+      <div id="playlist" class="playlist-panel">
+        <div class="pl-head">
+          <strong>播放列表</strong>
+          <div class="pl-filters">
+            <button class="chip active" data-plfilter="all">全部</button>
+            <button class="chip" data-plfilter="fav">我的收藏</button>
+          </div>
+          <button id="plClose" class="icon-btn" aria-label="关闭播放列表">
+            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div id="list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 专辑时间线 ============ -->
+  <section id="albums" class="section">
+    <div class="section-head">
+      <h2>专辑时间线</h2>
+      <p>2008 — 2026 · 点击专辑卡片可筛选该专辑曲目</p>
+    </div>
+    <div class="album-track" id="albumTrack"></div>
+  </section>
+
+  <!-- ============ 全部歌曲 ============ -->
+  <section id="library" class="section">
+    <div class="section-head">
+      <h2>全部歌曲</h2>
+      <p>与播放列表共用同一份 memp.json 数据源</p>
+    </div>
+
+    <div class="lib-toolbar">
+      <input type="search" id="searchInput" placeholder="搜索歌名 / 专辑名…" aria-label="搜索歌曲">
+      <select id="sortSelect" aria-label="排序字段">
+        <option value="year">按年份</option>
+        <option value="album">按专辑</option>
+        <option value="name">按歌名</option>
+      </select>
+      <button id="sortDirBtn" class="pill-btn" title="切换升降序">升序</button>
+      <button class="chip active" data-libfilter="all">全部</button>
+      <button class="chip" data-libfilter="fav">我的收藏</button>
+    </div>
+
+    <div class="lib-table">
+      <div class="lib-row lib-row-head">
+        <span>#</span><span>歌名</span><span class="col-album">专辑</span><span class="col-year">年份</span><span></span>
+      </div>
+      <div id="libRows"></div>
+    </div>
+  </section>
+
+  <!-- ============ 里程碑时间轴 ============ -->
+  <section id="milestones" class="section">
+    <div class="section-head">
+      <h2>纪念剪影 · 演艺里程碑</h2>
+      <p>桌面端可横向滚动浏览，移动端自动转为纵向时间轴</p>
+    </div>
+
+    <div class="mile-track" id="mileTrack">
+
+      <article class="mile-node reveal">
+        <div class="m-visual">
+          <svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#1b1033"/><path d="M40 160h240v10H40z" fill="#7c3aed"/><path d="M70 160V80a90 70 0 01180 0v80h-22V82a68 52 0 00-136 0v78z" fill="#a855f7" opacity=".85"/><circle cx="160" cy="120" r="14" fill="#f5d0fe"/><rect x="150" y="134" width="20" height="26" fill="#f5d0fe"/></svg>
+          <div class="m-year">2011</div>
+        </div>
+        <h3>红馆最年轻女歌手</h3>
+        <p>19 岁在香港红馆举行 5 场个人演唱会，成为最年轻登上红馆开个唱的女歌手。</p>
+      </article>
+
+      <article class="mile-node reveal">
+        <div class="m-visual">
+          <svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#170d2e"/><circle cx="160" cy="92" r="52" fill="none" stroke="#c084fc" stroke-width="14"/><path d="M138 150h44l10 30h-64z" fill="#7c3aed"/><path d="M120 88a40 40 0 0180 0" fill="none" stroke="#e9d5ff" stroke-width="8" stroke-linecap="round"/></svg>
+          <div class="m-year">2013</div>
+        </div>
+        <h3>金曲奖最年轻入围者</h3>
+        <p>凭《Xposed》入围金曲奖最佳国语女歌手；X.X.X. Live 巡演启动，成为红馆开满 10 场的最年轻华人歌手。</p>
+      </article>
+
+      <article class="mile-node reveal">
+        <div class="m-visual">
+          <svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#1c1230"/><path d="M60 170c30-70 70-90 100-90s70 20 100 90z" fill="#7c3aed" opacity=".9"/><circle cx="160" cy="70" r="26" fill="#c084fc"/><rect x="152" y="96" width="16" height="52" fill="#c084fc"/></svg>
+          <div class="m-year">2014</div>
+        </div>
+        <h3>《我是歌手》打开内地市场</h3>
+        <p>参加《我是歌手第二季》，以极具爆发力的舞台打开内地市场，单年收听数据爆发式增长。</p>
+      </article>
+
+      <article class="mile-node reveal">
+        <div class="m-visual">
+          <svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#150c2b"/><circle cx="160" cy="100" r="72" fill="none" stroke="#a855f7" stroke-width="10"/><ellipse cx="160" cy="100" rx="72" ry="30" fill="none" stroke="#c084fc" stroke-width="7"/><path d="M88 100h144" stroke="#c084fc" stroke-width="7"/><circle cx="160" cy="100" r="10" fill="#f5d0fe"/></svg>
+          <div class="m-year">2013–2015</div>
+        </div>
+        <h3>X.X.X. Live 世界巡演</h3>
+        <p>世界巡演最终完成 73 场，打破当时华语女歌手单轮巡演场次纪录。</p>
+      </article>
+
+      <article class="mile-node reveal">
+        <div class="m-visual">
+          <svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#1b1033"/><rect x="70" y="90" width="42" height="80" fill="#7c3aed"/><rect x="126" y="60" width="52" height="110" fill="#a855f7"/><rect x="192" y="82" width="36" height="88" fill="#7c3aed"/><rect x="242" y="110" width="30" height="60" fill="#6d28d9"/><circle cx="152" cy="40" r="16" fill="#e9d5ff"/></svg>
+          <div class="m-year">2019</div>
+        </div>
+        <h3>《摩天动物园》与金曲评审团奖</h3>
+        <p>《摩天动物园》发行，获第 31 届金曲奖评审团奖，城市寓言式的创作再获肯定。</p>
+      </article>
+
+      <article class="mile-node reveal">
+        <div class="m-visual">
+          <svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#140b28"/><path d="M20 150a140 60 0 01280 0z" fill="#7c3aed"/><path d="M60 150a100 44 0 01200 0z" fill="#a855f7"/><circle cx="160" cy="86" r="18" fill="#f5d0fe"/><rect x="152" y="102" width="16" height="34" fill="#f5d0fe"/></svg>
+          <div class="m-year">2023–2026</div>
+        </div>
+        <h3>I AM GLORIA 世界巡演</h3>
+        <p>历时 3 年共 182 场，其中 170 场为体育场专场，获吉尼斯世界纪录「独唱艺人演唱会单次巡演体育场专场次数最多」认证。</p>
+      </article>
+
+      <article class="mile-node reveal">
+        <div class="m-visual">
+          <svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#1a0f31"/><circle cx="160" cy="100" r="66" fill="#7c3aed"/><circle cx="160" cy="100" r="42" fill="#1a0f31"/><circle cx="160" cy="100" r="16" fill="#c084fc"/><path d="M160 22v18M160 160v18M22 100h18M260 100h18" stroke="#c084fc" stroke-width="10" stroke-linecap="round"/></svg>
+          <div class="m-year">2025</div>
+        </div>
+        <h3>重录专辑《I AM GLORIA》</h3>
+        <p>重录专辑《I AM GLORIA》发行，把作品的版权与表达重新握在自己手里，标志创作自主阶段。</p>
+      </article>
+
+      <article class="mile-node reveal">
+        <div class="m-visual">
+          <svg viewBox="0 0 320 200"><rect width="320" height="200" fill="#1c1230"/><path d="M160 30l24 52 57 7-42 39 12 56-51-29-51 29 12-56-42-39 57-7z" fill="#c084fc"/><circle cx="160" cy="112" r="10" fill="#1c1230"/></svg>
+          <div class="m-year">2026</div>
+        </div>
+        <h3>新一轮创作周期</h3>
+        <p>先行曲《自由的你》《任天堂》陆续发布，开启新一轮创作周期。</p>
+      </article>
+
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <p>G.E.M. 邓紫棋音乐档案馆 · 非官方粉丝档案站，纯静态，部署于 GitHub Pages</p>
+  <p>音频经 jsDelivr CDN 分发 · 播放器底座 <a href="https://github.com/Meekdai/Gmemp" target="_blank" rel="noopener">Gmemp</a> · 演示音频为合成音源，替换 Releases 中同名 MP3 即可</p>
+</footer>
+
+<!-- 移动端迷你控制条 -->
+<div class="mini-bar" id="miniBar">
+  <img id="miniCover" src="images/covers/singles.svg" alt="" width="40" height="40">
+  <div class="mini-info"><span id="miniName">未播放</span><span id="miniAlbum">G.E.M. 音乐档案馆</span></div>
+  <button id="miniPlay" class="icon-btn" aria-label="播放/暂停">
+    <svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>
+  </button>
+  <button id="miniNext" class="icon-btn" aria-label="下一曲">
+    <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
+  </button>
+  <button id="miniList" class="icon-btn" aria-label="播放列表">
+    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
+  </button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
+<script src="docs/player.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4a044e"/><stop offset="1" stop-color="#db2777"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#f5d0fe" stop-opacity="0.32"/><stop offset="1" stop-color="#f5d0fe" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <rect width="600" height="600" fill="url(#glow)"/>
+  <circle cx="235" cy="230" r="88" fill="#f5d0fe" opacity="0.55"/><circle cx="368" cy="320" r="118" fill="none" stroke="#f5d0fe" stroke-width="22"/><circle cx="345" cy="180" r="46" fill="#f5d0fe" opacity="0.4"/>
+  <text x="52" y="512" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="52" font-weight="700" fill="#ffffff" opacity="0.96">Xposed</text>
+  <text x="54" y="552" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="22" letter-spacing="6" fill="#ffffff" opacity="0.62">G.E.M. · 2012</text>
+</svg>

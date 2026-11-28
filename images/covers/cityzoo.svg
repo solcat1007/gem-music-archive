@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c1230"/><stop offset="1" stop-color="#6d28d9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#c084fc" stop-opacity="0.32"/><stop offset="1" stop-color="#c084fc" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#bg)"/>
+  <rect width="600" height="600" fill="url(#glow)"/>
+  <rect x="150" y="240" width="70" height="180" fill="#c084fc" opacity="0.5"/><rect x="245" y="170" width="86" height="250" fill="#c084fc" opacity="0.75"/><rect x="356" y="220" width="64" height="200" fill="#c084fc" opacity="0.55"/><rect x="436" y="290" width="52" height="130" fill="#c084fc" opacity="0.4"/>
+  <text x="52" y="512" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="52" font-weight="700" fill="#ffffff" opacity="0.96">摩天动物园</text>
+  <text x="54" y="552" font-family="'PingFang SC','Microsoft YaHei',sans-serif" font-size="22" letter-spacing="6" fill="#ffffff" opacity="0.62">G.E.M. · 2019</text>
+</svg>
