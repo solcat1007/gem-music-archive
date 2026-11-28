@@ -279,6 +279,7 @@ html { scroll-behavior: smooth; }
 
 .mile-node {
   flex: 0 0 320px;
+  min-width: 0;
   scroll-snap-align: center;
   background: #14101d;
   border: 1px solid var(--gem-border);
@@ -289,8 +290,8 @@ html { scroll-behavior: smooth; }
 }
 .mile-node:nth-child(even) { transform: translateY(-34px); }
 
-.m-visual { position: relative; border-radius: 11px; overflow: hidden; }
-.m-visual svg { width: 100%; height: auto; display: block; }
+.m-visual { position: relative; min-width: 0; border-radius: 11px; overflow: hidden; }
+.m-visual svg { width: 100%; height: auto; max-width: 100%; display: block; }
 
 .m-year {
   position: absolute;
@@ -344,7 +345,7 @@ html { scroll-behavior: smooth; }
     top: 0; bottom: 0;
     width: 2px; height: auto;
   }
-  .mile-node { flex: none; width: 100%; }
+  .mile-node { flex: none; width: 100%; min-width: 0; }
   .mile-node:nth-child(even),
   .mile-node:nth-child(even).reveal,
   .mile-node:nth-child(even).reveal.visible { transform: translateY(0); }
