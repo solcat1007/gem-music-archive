@@ -1,119 +1,34 @@
-<!doctype html>
-<html lang="zh-CN">
+<!DOCTYPE html>
+<html lang="zh-cn">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="G.E.M. 邓紫棋音乐档案馆 —— 以音乐播放器为核心的静态粉丝档案站，收录专辑时间轴、全部歌曲与演艺里程碑。">
-  <meta name="theme-color" content="#0b0614">
-  <meta property="og:title" content="G.E.M. 邓紫棋音乐档案馆">
-  <meta property="og:description" content="专辑时间轴 · 全部歌曲 · 演艺里程碑 · 紫色律动播放器">
-  <meta property="og:type" content="website">
   <title>G.E.M. 邓紫棋音乐档案馆</title>
-  <link rel="icon" href="images/favicon.svg">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" as="image" href="images/covers/singles.svg">
-  <link rel="stylesheet" href="docs/player.css?v=4">
+  <meta name="description" content="G.E.M. 邓紫棋音乐档案馆 —— 32 首代表作在线播放（HeoMusic 播放器），附专辑时间线、全部歌曲库与演艺里程碑。">
+  <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
+  <link rel="apple-touch-icon" href="./img/icon-r.webp">
+  <meta name="apple-mobile-web-app-title" content="GEM音乐">
+  <link rel="stylesheet" type="text/css" href="./css/APlayer.css">
+  <link rel="stylesheet" type="text/css" href="./css/main.css">
+  <link rel="stylesheet" type="text/css" href="./docs/theme.css">
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#000000">
 </head>
 <body>
 
-<header class="site-head">
-  <a class="brand" href="#player">
-    <span class="brand-logo" aria-hidden="true"></span>
-    <span class="brand-text">G.E.M. 音乐档案馆</span>
-  </a>
-  <nav class="site-nav">
-    <a href="#player">播放台</a>
-    <a href="#albums">专辑</a>
-    <a href="#library">曲库</a>
-    <a href="#milestones">里程碑</a>
-  </nav>
-</header>
+<!-- ===== HeoMusic 播放器（开源壳：APlayer + 本地曲库） ===== -->
+<div id="heoMusic-page">
+</div>
 
-<main>
-  <!-- ============ 播放台 ============ -->
-  <section id="player" class="section player-section">
-    <div class="section-head">
-      <h2>播放台</h2>
-      <p>全部曲目来自 GitHub Releases，经 jsDelivr CDN 加速分发</p>
-    </div>
+<!-- 播放器区域 · 紫色律动可视化 -->
+<div class="spectrum-strip">
+  <canvas id="waveCanvas"></canvas>
+</div>
 
-    <div class="player-card">
-      <div class="player-grid">
-        <div class="cover-wrap">
-          <img id="npCover" src="images/covers/singles.svg" alt="当前播放封面" width="600" height="600" fetchpriority="high" decoding="async">
-          <button id="favBtn" class="icon-btn fav-btn" title="收藏这首歌" aria-label="收藏">♡</button>
-        </div>
+<a class="archive-jump" href="#archive">音乐档案 · 专辑 / 曲库 / 里程碑 <span>↓</span></a>
 
-        <div class="np-meta">
-          <div class="np-tags">
-            <span class="tag" id="npAlbum">—</span>
-            <span class="tag" id="npYear">—</span>
-          </div>
-          <h3 class="np-name" id="npName">选择一首歌开始播放</h3>
-          <div class="np-artist" id="npArtist">G.E.M. 邓紫棋</div>
-          <p class="np-blurb" id="npBlurb">音乐档案馆收录 32 首代表作，覆盖 2008—2026。</p>
-        </div>
-
-        <div class="lrc-panel">
-          <div class="lrc-head">歌词 · LRC</div>
-          <div id="lrcBox"><div id="lrcInner"></div></div>
-        </div>
-      </div>
-
-      <div class="wave-wrap">
-        <canvas id="waveCanvas"></canvas>
-      </div>
-
-      <div class="controls">
-        <div class="ctrl-buttons">
-          <button id="prevBtn" class="icon-btn" title="上一曲 (←)" aria-label="上一曲">
-            <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg>
-          </button>
-          <button id="playBtn" class="icon-btn icon-main" title="播放 (空格)" aria-label="播放">
-            <svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>
-          </button>
-          <button id="pauseBtn" class="icon-btn icon-main" title="暂停 (空格)" aria-label="暂停" style="display:none">
-            <svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
-          </button>
-          <button id="nextBtn" class="icon-btn" title="下一曲 (→)" aria-label="下一曲">
-            <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
-          </button>
-        </div>
-
-        <div class="progress-wrap">
-          <div class="times"><span id="timer">0:00</span><span id="duration">0:00</span></div>
-          <div class="progress-track" id="progressTrack" role="slider" aria-label="播放进度" tabindex="0">
-            <div class="progress-fill" id="progress"></div>
-            <div class="progress-thumb" id="progressThumb"></div>
-          </div>
-        </div>
-
-        <div class="volume-wrap" title="音量 (↑ / ↓)">
-          <svg class="vol-ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 8a5 5 0 010 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input type="range" id="volume" min="0" max="100" value="80" aria-label="音量">
-        </div>
-
-        <div class="ctrl-extra">
-          <button id="playlistBtn" class="pill-btn">播放列表</button>
-          <button id="waveBtn" class="pill-btn">可视化</button>
-        </div>
-      </div>
-
-      <div id="playlist" class="playlist-panel">
-        <div class="pl-head">
-          <strong>播放列表</strong>
-          <div class="pl-filters">
-            <button class="chip active" data-plfilter="all">全部</button>
-            <button class="chip" data-plfilter="fav">我的收藏</button>
-          </div>
-          <button id="plClose" class="icon-btn" aria-label="关闭播放列表">
-            <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-        <div id="list"></div>
-      </div>
-    </div>
-  </section>
+<main id="archive" class="archive">
 
   <!-- ============ 专辑时间线 ============ -->
   <section id="albums" class="section">
@@ -128,7 +43,7 @@
   <section id="library" class="section">
     <div class="section-head">
       <h2>全部歌曲</h2>
-      <p>与播放列表共用同一份 memp.json 数据源</p>
+      <p>与播放器共用同一份 memp.json 数据源 · 点击任意歌曲即在上方播放台播放</p>
     </div>
 
     <div class="lib-toolbar">
@@ -238,24 +153,13 @@
 
 <footer class="site-foot">
   <p>G.E.M. 邓紫棋音乐档案馆 · 非官方粉丝档案站，纯静态，部署于 GitHub Pages</p>
-  <p>音频经 jsDelivr CDN 分发 · 播放器底座 <a href="https://github.com/Meekdai/Gmemp" target="_blank" rel="noopener">Gmemp</a> · 演示音频为合成音源，替换 Releases 中同名 MP3 即可</p>
+  <p>播放器：<a href="https://github.com/zhheo/HeoMusic" target="_blank" rel="noopener">HeoMusic</a>（APlayer 魔改版）· 音频经 GitHub Releases + jsDelivr CDN 分发</p>
+  <p>演示音频为合成音源，替换 Release 中同名 MP3 即可 · 歌词文件可直接替换 lrc/ 目录下同名 .lrc</p>
 </footer>
 
-<!-- 移动端迷你控制条 -->
-<div class="mini-bar" id="miniBar">
-  <img id="miniCover" src="images/covers/singles.svg" alt="" width="40" height="40">
-  <div class="mini-info"><span id="miniName">未播放</span><span id="miniAlbum">G.E.M. 音乐档案馆</span></div>
-  <button id="miniPlay" class="icon-btn" aria-label="播放/暂停">
-    <svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg>
-  </button>
-  <button id="miniNext" class="icon-btn" aria-label="下一曲">
-    <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg>
-  </button>
-  <button id="miniList" class="icon-btn" aria-label="播放列表">
-    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
-  </button>
-</div>
-
-<script src="docs/player.js?v=4"></script>
+<script src="./config.js"></script>
+<script src="./js/APlayer.min.js"></script>
+<script async data-pjax src="./js/main.js"></script>
+<script src="./docs/archive.js"></script>
 </body>
 </html>
