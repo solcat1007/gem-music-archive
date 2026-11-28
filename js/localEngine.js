@@ -40,16 +40,41 @@ const ap = new APlayer({
 window.ap = ap;
 try { ap.audio.crossOrigin = "anonymous"; } catch (e) {}
 
-// [GEM档案站适配] 音源容错：当前来源加载失败时自动切换下一个来源重试
+// [GEM档案站适配] 音源容错：加载报错或长时间卡顿时自动切换下一个来源
+// （部分网络下 CDN 会「卡流」而不触发 error，故额外做无进度监测）
 var srcTries = localMusic.map(() => 0);
-ap.audio.addEventListener("error", function () {
+var wantPlay = false;
+ap.on("play", function () { wantPlay = true; });
+ap.on("pause", function () { wantPlay = false; });
+
+function rotateSource() {
   var i = ap.list.index;
   if (!songSources[i]) return;
   var next = ++srcTries[i];
   if (next >= AUDIO_SOURCES.length) return; // 所有来源均失败，交给播放器默认提示
-  ap.list.audios[i].url = encodeNonAscii(songSources[i][next]);
-  ap.list.switch(i);
-  ap.play();
-});
+  var url = encodeNonAscii(songSources[i][next]);
+  ap.list.audios[i].url = url;
+  ap.audio.src = url;
+  ap.audio.load();
+  if (wantPlay) ap.play();
+}
+
+ap.audio.addEventListener("error", rotateSource);
+
+var stall = { t: -1, b: -1, n: 0 };
+setInterval(function () {
+  var a = ap.audio;
+  if (!wantPlay || a.paused || a.error) return;
+  var t = a.currentTime;
+  var b = a.buffered.length ? a.buffered.end(a.buffered.length - 1) : 0;
+  if (t !== stall.t || b !== stall.b) {
+    stall.t = t; stall.b = b; stall.n = 0;
+    return;
+  }
+  if (++stall.n >= 3) {
+    stall.n = 0;
+    rotateSource();
+  }
+}, 3000);
 
 heo.setupMediaSessionHandlers(ap);

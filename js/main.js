@@ -40,7 +40,7 @@ function loadMusicScript() {
   } else {
     // 否则加载 localEngine.js
     var script = document.createElement('script');
-    script.src = './js/localEngine.js?v=3'; // [GEM档案站适配] 版本参数防缓存
+    script.src = './js/localEngine.js?v=4'; // [GEM档案站适配] 版本参数防缓存
     document.body.appendChild(script);
     local = true;
   }
