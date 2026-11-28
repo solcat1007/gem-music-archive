@@ -80,6 +80,7 @@ Player.prototype = {
           duration.innerHTML = formatTime(Math.round(sound.duration()));
           self._startStep();
           self._setupAnalyser();
+          drawWave();
           playBtn.style.display = "none";
           pauseBtn.style.display = "grid";
           miniPlay.classList.add("playing");
@@ -348,9 +349,12 @@ function toggleFav(id) {
 }
 
 /* ============================================================
-   可视化绘制（紫色律动条）
+   可视化绘制（紫色律动条）—— 仅播放时逐帧绘制
    ============================================================ */
+let waveRAF = null;
+
 function drawWave() {
+  if (waveRAF) return;
   const canvas = waveCanvas;
   const ctx = canvas.getContext("2d");
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -363,9 +367,13 @@ function drawWave() {
       canvas.height = H * dpr;
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const cur = player && player.playlist[player.index];
+    const playing = !!(cur && cur.howl && cur.howl.playing());
+
     ctx.clearRect(0, 0, W, H);
 
-    if (player && player.analyser) {
+    if (playing && player.analyser) {
       player.analyser.getByteFrequencyData(player.dataArray);
       const data = player.dataArray;
       const n = 64;
@@ -381,39 +389,34 @@ function drawWave() {
         const h = Math.max(3, v * H * 0.92);
         ctx.fillRect(i * barW + 1, H - h, barW - 3, h);
       }
+      waveRAF = requestAnimationFrame(loop);
+    } else {
+      /* 空闲：画一条静态基线后停表，节省主线程 */
+      ctx.fillStyle = "rgba(168,85,247,0.35)";
+      for (let i = 0; i < 48; i++) {
+        const h = 4 + ((i * 7919) % 13);
+        ctx.fillRect((W / 48) * i + 1, H - h, W / 48 - 3, h);
+      }
+      waveRAF = null;
     }
-    requestAnimationFrame(loop);
   };
-  requestAnimationFrame(loop);
+  waveRAF = requestAnimationFrame(loop);
 }
 
 /* ============================================================
    渲染：播放列表 / 曲库 / 专辑
    ============================================================ */
 function renderPlaylist() {
-  const frag = document.createDocumentFragment();
+  const rows = [];
   songs.forEach((s, i) => {
     if (state.plFilter === "fav" && !state.favs.has(s.id)) return;
-    const div = document.createElement("div");
-    div.className = "list-song" + (player && player.index === i ? " current" : "");
-    div.dataset.idx = i;
-    div.innerHTML =
-      '<span class="s-name"></span><span class="s-album"></span>' +
-      '<button class="fav-mini' + (state.favs.has(s.id) ? " on" : "") + '" title="收藏">♥</button>';
-    div.querySelector(".s-name").textContent = s.name;
-    div.querySelector(".s-album").textContent = s.album;
-    div.addEventListener("click", (e) => {
-      if (e.target.closest(".fav-mini")) return;
-      player.skipTo(i);
-    });
-    div.querySelector(".fav-mini").addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleFav(s.id);
-    });
-    frag.appendChild(div);
+    rows.push(
+      '<div class="list-song' + (player && player.index === i ? " current" : "") + '" data-idx="' + i + '">' +
+      '<span class="s-name">' + s.name + '</span><span class="s-album">' + s.album + '</span>' +
+      '<button class="fav-mini' + (state.favs.has(s.id) ? " on" : "") + '" title="收藏">♥</button></div>'
+    );
   });
-  list.innerHTML = "";
-  list.appendChild(frag);
+  list.innerHTML = rows.join("");
 }
 
 function renderLibrary() {
@@ -434,66 +437,33 @@ function renderLibrary() {
     return r * dir;
   });
 
-  const frag = document.createDocumentFragment();
-  rows.forEach(({ s, i }, k) => {
-    const div = document.createElement("div");
-    div.className = "lib-row song-row" + (player && player.index === i ? " current" : "");
-    div.dataset.idx = i;
-    div.innerHTML =
-      '<span class="cell-idx"></span>' +
-      '<span class="cell-name"><b></b><small></small></span>' +
-      '<span class="cell-album"></span><span class="cell-year"></span>' +
-      '<button class="fav-mini' + (state.favs.has(s.id) ? " on" : "") + '" title="收藏">♥</button>';
-    div.querySelector(".cell-idx").textContent = k + 1;
-    div.querySelector(".cell-name b").textContent = s.name;
-    div.querySelector(".cell-name small").textContent = s.artist;
-    div.querySelector(".cell-album").textContent = s.album;
-    div.querySelector(".cell-year").textContent = s.year;
-    div.addEventListener("click", (e) => {
-      if (e.target.closest(".fav-mini")) return;
-      player.skipTo(i);
-    });
-    div.querySelector(".fav-mini").addEventListener("click", (e) => {
-      e.stopPropagation();
-      toggleFav(s.id);
-    });
-    frag.appendChild(div);
-  });
-
-  libRows.innerHTML = "";
   if (!rows.length) {
     libRows.innerHTML = '<div class="lib-empty">没有符合条件的歌曲</div>';
-  } else {
-    libRows.appendChild(frag);
+    return;
   }
+
+  libRows.innerHTML = rows
+    .map(({ s, i }, k) =>
+      '<div class="lib-row song-row' + (player && player.index === i ? " current" : "") + '" data-idx="' + i + '">' +
+      '<span class="cell-idx">' + (k + 1) + "</span>" +
+      '<span class="cell-name"><b>' + s.name + "</b><small>" + s.artist + "</small></span>" +
+      '<span class="cell-album">' + s.album + '</span><span class="cell-year">' + s.year + "</span>" +
+      '<button class="fav-mini' + (state.favs.has(s.id) ? " on" : "") + '" title="收藏">♥</button></div>'
+    )
+    .join("");
 }
 
 function renderAlbums() {
   const counts = {};
   songs.forEach((s) => (counts[s.albumSlug] = (counts[s.albumSlug] || 0) + 1));
-  const frag = document.createDocumentFragment();
-  ALBUMS.forEach((a) => {
-    const card = document.createElement("article");
-    card.className = "album-card reveal";
-    card.innerHTML =
+  albumTrack.innerHTML = ALBUMS.map(
+    (a) =>
+      '<article class="album-card reveal" data-name="' + a.name + '">' +
       '<img src="images/covers/' + a.slug + '.svg" alt="' + a.name + ' 封面" width="600" height="600">' +
-      "<h3></h3>" +
-      '<div class="album-meta"><span></span><span></span></div>' +
-      '<p class="album-blurb"></p>';
-    card.querySelector("h3").textContent = a.name;
-    card.querySelector(".album-meta span:first-child").textContent = a.year + " · " + a.type;
-    card.querySelector(".album-meta span:last-child").textContent = "档案收录 " + (counts[a.slug] || 0) + " 首";
-    card.querySelector(".album-blurb").textContent = a.blurb;
-    card.addEventListener("click", () => {
-      searchInput.value = a.name;
-      state.query = a.name;
-      renderLibrary();
-      document.getElementById("library").scrollIntoView({ behavior: "smooth" });
-    });
-    frag.appendChild(card);
-  });
-  albumTrack.innerHTML = "";
-  albumTrack.appendChild(frag);
+      "<h3>" + a.name + "</h3>" +
+      '<div class="album-meta"><span>' + a.year + " · " + a.type + "</span><span>档案收录 " + (counts[a.slug] || 0) + " 首</span></div>" +
+      '<p class="album-blurb">' + a.blurb + "</p></article>"
+  ).join("");
   observeReveals();
 }
 
@@ -519,6 +489,30 @@ function observeReveals() {
    事件绑定
    ============================================================ */
 function bindEvents() {
+  /* 列表事件委托 */
+  list.addEventListener("click", (e) => {
+    const row = e.target.closest(".list-song");
+    if (!row) return;
+    const i = parseInt(row.dataset.idx, 10);
+    if (e.target.closest(".fav-mini")) toggleFav(songs[i].id);
+    else player.skipTo(i);
+  });
+  libRows.addEventListener("click", (e) => {
+    const row = e.target.closest(".song-row");
+    if (!row) return;
+    const i = parseInt(row.dataset.idx, 10);
+    if (e.target.closest(".fav-mini")) toggleFav(songs[i].id);
+    else player.skipTo(i);
+  });
+  albumTrack.addEventListener("click", (e) => {
+    const card = e.target.closest(".album-card");
+    if (!card) return;
+    searchInput.value = card.dataset.name;
+    state.query = card.dataset.name;
+    renderLibrary();
+    document.getElementById("library").scrollIntoView({ behavior: "smooth" });
+  });
+
   playBtn.addEventListener("click", () => player.play());
   pauseBtn.addEventListener("click", () => player.pause());
   prevBtn.addEventListener("click", () => player.skip("prev"));

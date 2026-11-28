@@ -10,7 +10,8 @@
   <meta property="og:type" content="website">
   <title>G.E.M. 邓紫棋音乐档案馆</title>
   <link rel="icon" href="images/favicon.svg">
-  <link rel="stylesheet" href="docs/player.css?v=2">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="docs/player.css?v=3">
 </head>
 <body>
 
@@ -38,7 +39,7 @@
     <div class="player-card">
       <div class="player-grid">
         <div class="cover-wrap">
-          <img id="npCover" src="images/covers/singles.svg" alt="当前播放封面" width="600" height="600">
+          <img id="npCover" src="images/covers/singles.svg" alt="当前播放封面" width="600" height="600" fetchpriority="high" decoding="async">
           <button id="favBtn" class="icon-btn fav-btn" title="收藏这首歌" aria-label="收藏">♡</button>
         </div>
 
@@ -255,6 +256,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
-<script src="docs/player.js?v=2"></script>
+<script src="docs/player.js?v=3"></script>
 </body>
 </html>
