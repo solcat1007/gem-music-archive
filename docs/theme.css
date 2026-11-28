@@ -48,6 +48,15 @@ html { scroll-behavior: smooth; }
   box-sizing: border-box;
 }
 
+/* 按钮重置（vendor 样式未覆盖档案区按钮） */
+.archive button {
+  background: none;
+  border: none;
+  font-family: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
 /* 播放器下方 · 紫色律动可视化条 */
 .spectrum-strip {
   max-width: 1040px;
