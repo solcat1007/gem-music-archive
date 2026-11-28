@@ -77,7 +77,7 @@ Player.prototype = {
         src: [data.mp3],
         html5: false, // Web Audio：保证可视化 + CORS(jsDelivr 全开放)
         onplay() {
-          duration.innerHTML = self.formatTime(Math.round(sound.duration()));
+          duration.innerHTML = formatTime(Math.round(sound.duration()));
           self._startStep();
           self._setupAnalyser();
           playBtn.style.display = "none";
