@@ -94,17 +94,17 @@ function renderLibrary() {
   });
 
   if (!rows.length) {
-    libRows.innerHTML = '<div class="lib-empty">没有符合条件的歌曲</div>';
+    libRows.innerHTML = '<div class="lib-empty"><span class="empty-icon">♪</span>没有符合条件的歌曲，换个关键词试试</div>';
     return;
   }
 
   libRows.innerHTML = rows
     .map(({ s, i }, k) =>
-      '<div class="lib-row song-row' + (state.current === i ? " current" : "") + '" data-idx="' + i + '">' +
+      '<div class="lib-row song-row' + (state.current === i ? " current" : "") + '" data-idx="' + i + '" tabindex="0" role="button" aria-label="播放 ' + s.name + '">' +
       '<span class="cell-idx">' + (k + 1) + "</span>" +
       '<span class="cell-name"><b>' + s.name + "</b><small>" + s.artist + "</small></span>" +
       '<span class="cell-album">' + s.album + '</span><span class="cell-year">' + s.year + "</span>" +
-      '<button class="fav-mini' + (state.favs.has(s.id) ? " on" : "") + '" title="收藏">♥</button></div>'
+      '<button class="fav-mini' + (state.favs.has(s.id) ? " on" : "") + '" title="收藏" aria-label="收藏 ' + s.name + '" aria-pressed="' + (state.favs.has(s.id) ? "true" : "false") + '">♥</button></div>'
     )
     .join("");
 }
@@ -259,6 +259,51 @@ function bindEvents() {
       document.querySelectorAll("[data-libfilter]").forEach((b) => b.classList.toggle("active", b === btn));
       renderLibrary();
     });
+  });
+
+  /* 键盘：歌曲行 Enter / 空格播放 */
+  libRows.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const row = e.target.closest(".song-row");
+    if (!row) return;
+    e.preventDefault();
+    playSong(parseInt(row.dataset.idx, 10));
+  });
+
+  /* 深浅色主题切换（localStorage 持久化） */
+  const themeToggle = $("themeToggle");
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      if (dark) delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = "dark";
+      try { localStorage.setItem("gem-theme", dark ? "light" : "dark"); } catch (e) {}
+    });
+  }
+
+  /* 回到顶部 */
+  const backTop = $("backTop");
+  if (backTop) {
+    const onScroll = () => backTop.classList.toggle("show", window.scrollY > 600);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  }
+
+  /* 导航高亮当前分区 */
+  const navLinks = document.querySelectorAll(".nav-links a");
+  const secIo = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
+      });
+    },
+    { threshold: 0.35 }
+  );
+  ["albums", "library", "milestones"].forEach((id) => {
+    const el = $(id);
+    if (el) secIo.observe(el);
   });
 
   /* 首次用户手势时初始化音频图（可视化 + 确保 AudioContext 恢复） */

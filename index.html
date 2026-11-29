@@ -11,11 +11,66 @@
   <meta name="apple-mobile-web-app-title" content="GEM音乐">
   <link rel="stylesheet" type="text/css" href="./css/APlayer.css">
   <link rel="stylesheet" type="text/css" href="./css/main.css">
-  <link rel="stylesheet" type="text/css" href="./docs/theme.css?v=7">
+  <link rel="canonical" href="https://solcat1007.github.io/gem-music-archive/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="G.E.M. 邓紫棋音乐档案馆">
+  <meta property="og:title" content="G.E.M. 邓紫棋音乐档案馆 · 30 首代表作在线播放">
+  <meta property="og:description" content="12 张专辑时间线、全部歌曲库与 8 座演艺里程碑，重新认识 G.E.M. 邓紫棋的音乐版图。">
+  <meta property="og:image" content="https://solcat1007.github.io/gem-music-archive/images/og-cover.jpg">
+  <meta property="og:url" content="https://solcat1007.github.io/gem-music-archive/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="G.E.M. 邓紫棋音乐档案馆">
+  <meta name="twitter:description" content="30 首代表作在线播放 · 12 张专辑时间线 · 8 座演艺里程碑">
+  <meta name="twitter:image" content="https://solcat1007.github.io/gem-music-archive/images/og-cover.jpg">
+  <link rel="stylesheet" type="text/css" href="./docs/theme.css?v=10">
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#f5f5f5">
+  <script>
+    try {
+      if (localStorage.getItem("gem-theme") === "dark") document.documentElement.dataset.theme = "dark";
+    } catch (e) {}
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MusicGroup",
+    "name": "G.E.M. 邓紫棋",
+    "alternateName": "G.E.M.",
+    "url": "https://solcat1007.github.io/gem-music-archive/",
+    "genre": ["华语流行", "Pop"],
+    "description": "G.E.M. 邓紫棋音乐档案馆：30 首代表作在线播放，附 12 张专辑时间线与 8 座演艺里程碑。",
+    "album": [
+      {"@type": "MusicAlbum", "name": "G.E.M.", "datePublished": "2008"},
+      {"@type": "MusicAlbum", "name": "18...", "datePublished": "2009"},
+      {"@type": "MusicAlbum", "name": "MySecret", "datePublished": "2010"},
+      {"@type": "MusicAlbum", "name": "Xposed", "datePublished": "2012"},
+      {"@type": "MusicAlbum", "name": "新的心跳", "datePublished": "2015"},
+      {"@type": "MusicAlbum", "name": "摩天动物园", "datePublished": "2019"},
+      {"@type": "MusicAlbum", "name": "启示录", "datePublished": "2022"},
+      {"@type": "MusicAlbum", "name": "T.I.M.E.", "datePublished": "2023"},
+      {"@type": "MusicAlbum", "name": "Revelación", "datePublished": "2023"},
+      {"@type": "MusicAlbum", "name": "I AM GLORIA", "datePublished": "2025"}
+    ]
+  }
+  </script>
 </head>
-<body>
+<body id="top">
+
+<a class="skip-link" href="#archive">跳到主要内容</a>
+
+<header class="top-nav" id="topNav">
+  <a class="nav-brand" href="#top"><span class="brand-dot"></span><span class="brand-name">G.E.M. 音乐档案馆</span></a>
+  <nav class="nav-links" aria-label="页面导航">
+    <a href="#albums">专辑时间线</a>
+    <a href="#library">全部歌曲</a>
+    <a href="#milestones">里程碑</a>
+    <a href="#top">播放台</a>
+  </nav>
+  <div class="nav-tools">
+    <button class="icon-btn" id="themeToggle" aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">◐</button>
+    <a class="pill-btn" href="https://github.com/solcat1007/gem-music-archive" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</header>
 
 <!-- ===== HeoMusic 播放器（开源壳：APlayer + 本地曲库） ===== -->
 <div id="heoMusic-page">
@@ -27,6 +82,7 @@
 </div>
 
 <a class="archive-jump" href="#archive">音乐档案 · 专辑 / 曲库 / 里程碑 <span>↓</span></a>
+<button class="back-top" id="backTop" aria-label="回到顶部" title="回到顶部">↑</button>
 
 <main id="archive" class="archive">
 
@@ -66,7 +122,7 @@
         <option value="album">按专辑</option>
         <option value="name">按歌名</option>
       </select>
-      <button id="sortDirBtn" class="pill-btn" title="切换升降序">升序</button>
+      <button id="sortDirBtn" class="pill-btn" title="切换升降序" aria-label="切换排序方向">升序</button>
       <button class="chip active" data-libfilter="all">全部</button>
       <button class="chip" data-libfilter="fav">我的收藏</button>
     </div>
@@ -75,7 +131,14 @@
       <div class="lib-row lib-row-head">
         <span>#</span><span>歌名</span><span class="col-album">专辑</span><span class="col-year">年份</span><span></span>
       </div>
-      <div id="libRows"></div>
+      <div id="libRows" aria-live="polite">
+        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
     </div>
   </section>
 
@@ -173,6 +236,6 @@
 <script src="./config.js?v=2"></script>
 <script src="./js/APlayer.min.js"></script>
 <script async data-pjax src="./js/main.js?v=3"></script>
-<script src="./docs/archive.js?v=3"></script>
+<script src="./docs/archive.js?v=4"></script>
 </body>
 </html>

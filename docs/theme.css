@@ -1,34 +1,126 @@
 /* ============================================================
-   G.E.M. 音乐档案馆 · 档案区样式 + HeoMusic 壳适配
-   （加载于 css/main.css 之后，仅做叠加与覆盖）
+   G.E.M. 音乐档案馆 · 设计系统 v2（现代数字媒体浅色风）
+   - 品牌色板 / 字号层级 / 24-16px 间距网格 / 组件规范
+   - WCAG 4.5:1 对比度 · 统一圆角阴影 · 200-300ms 动效基准
+   - 明暗双主题（[data-theme="dark"]，localStorage 持久化）
+   加载于 css/main.css 之后，仅做叠加与覆盖
    ============================================================ */
 
+/* ---------------- 设计令牌 ---------------- */
 :root {
-  --gem-bg: #0b0912;
-  --gem-bg-soft: #120d20;
-  --gem-card: rgba(255, 255, 255, 0.05);
-  --gem-border: rgba(168, 85, 247, 0.22);
-  --gem-purple: #a855f7;
-  --gem-purple-deep: #7c3aed;
-  --gem-magenta: #d946ef;
-  --gem-light: #e9d5ff;
-  --gem-text: #f5f0fd;
-  --gem-muted: #a99bc7;
+  /* 色板 */
+  --gem-brand: #7b5fc4;          /* 主色 · 4.96:1 on #fff */
+  --gem-brand-deep: #5a4498;     /* 主色深 · 悬停/小字 */
+  --gem-brand-soft: rgba(123, 95, 196, 0.1);
+  --gem-accent: #f8bbd0;         /* 辅色 · 仅装饰 */
+  --gem-bg: #f5f5f5;             /* 页面背景 */
+  --gem-surface: #ffffff;        /* 卡片/面板 */
+  --gem-text: #333333;           /* 正文 · 10.4:1 */
+  --gem-text-2: #666666;         /* 次级 · 5.2:1 */
+  --gem-text-3: #757575;         /* 提示（仅白底）· 4.5:1 */
+  --gem-border: rgba(28, 20, 48, 0.12);
+  --gem-danger: #e53935;
+  --gem-success: #09bb07;
+
+  /* 播放器舞台（HeoMusic 壳适配） */
+  --gem-stage-text: #2e2a3b;
+  --gem-icon: #4a4458;
+  --gem-track: rgba(30, 20, 60, 0.14);
+  --gem-hover: rgba(123, 95, 196, 0.12);
+  --gem-active-bg: rgba(123, 95, 196, 0.18);
+  --gem-bar: var(--gem-brand);
+  --gem-bg-blur: rgba(255, 255, 255, 0.62);
+
+  /* 字号层级 */
+  --font-ui: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans SC",
+    "Helvetica Neue", Arial, sans-serif;
+  --fs-hero: clamp(34px, 6vw, 60px);
+  --fs-h2: clamp(24px, 3.4vw, 30px);
+  --fs-h3: 18px;
+  --fs-body: 15px;
+  --fs-nav: 15px;
+  --fs-small: 13px;
+  --fs-micro: 12px;
+
+  /* 间距（8 基准，兼容 16/24 网格） */
+  --sp-1: 8px;
+  --sp-2: 16px;
+  --sp-3: 24px;
+  --sp-4: 32px;
+  --sp-6: 48px;
+  --sp-8: 64px;
+
+  /* 圆角 / 阴影 / 动效 */
+  --r-btn: 8px;
+  --r-card: 12px;
+  --r-input: 12px;
+  --sh-card: 0 2px 6px rgba(0, 0, 0, 0.1);
+  --sh-card-hover: 0 6px 18px rgba(88, 28, 160, 0.16);
+  --sh-btn: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --dur: 0.25s;
+  --dur-slow: 0.3s;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 页面可滚动（播放器占首屏，档案区在下方） */
+[data-theme="dark"] {
+  --gem-brand: #b794f4;
+  --gem-brand-deep: #d6bcfa;
+  --gem-brand-soft: rgba(183, 148, 244, 0.14);
+  --gem-accent: #f8bbd0;
+  --gem-bg: #0b0912;
+  --gem-surface: #16112b;
+  --gem-text: #f2eefb;
+  --gem-text-2: #b7aad6;
+  --gem-text-3: #a394c7;
+  --gem-border: rgba(183, 148, 244, 0.18);
+  --gem-stage-text: #f5f0fd;
+  --gem-icon: #ede7fa;
+  --gem-track: rgba(255, 255, 255, 0.2);
+  --gem-hover: rgba(255, 255, 255, 0.1);
+  --gem-active-bg: rgba(168, 85, 247, 0.28);
+  --gem-bar: #c4b5fd;
+  --gem-bg-blur: rgba(10, 8, 20, 0.5);
+  --sh-card: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --sh-card-hover: 0 6px 18px rgba(88, 28, 160, 0.4);
+}
+
+/* ---------------- 基础 ---------------- */
 body {
   overflow-y: auto !important;
   overflow-x: hidden;
+  background: var(--gem-bg) !important;
+  font-family: var(--font-ui);
+  color: var(--gem-text);
+  font-size: var(--fs-body);
+  line-height: 1.75;
 }
 
-/* 预留播放器占位高度，避免播放器初始化时下方内容位移（CLS） */
+html { scroll-behavior: smooth; }
+
 #heoMusic-page {
   height: calc(100dvh - 170px);
   min-height: 320px;
+  position: relative;
+  z-index: 2; /* 控制器下探到留白区时不被波谱条/档案区遮挡 */
+  /* main.css 把播放器多个子元素定位为 fixed（原页面不滚动）；
+     页面可滚动后需约束回播放器区域：transform 使其成为 fixed 的包含块 */
+  transform: translateZ(0);
 }
 
-/* 模糊背景层改为拉伸定位，避免 200% 宽度在移动端撑开布局视口 */
+/* 控制器原 fixed 于视口底部；现约束到播放器区域，下移至下方留白区还原原布局 */
+#heoMusic-page .aplayer-info .aplayer-controller {
+  bottom: -60px;
+  z-index: 50;
+}
+/* 控制器下探出 .aplayer 盒子，解除其裁剪（#heoMusic-page 即 .aplayer 同一元素） */
+#heoMusic-page.aplayer { overflow: visible; }
+
+/* 移动端 main.css 将歌词 overflow 置为 inherit，内容会外泄，强制裁剪 */
+#heoMusic-page .aplayer-info .aplayer-lrc {
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
 #music_bg {
   left: -12vw !important;
   right: -12vw !important;
@@ -37,7 +129,8 @@ body {
   bottom: -12vh !important;
   height: auto !important;
 }
-#music_bg::before {
+#music_bg::before,
+#music_bg {
   left: -12vw !important;
   right: -12vw !important;
   width: auto !important;
@@ -45,18 +138,157 @@ body {
   bottom: -12vh !important;
   height: auto !important;
 }
+#music_bg::before { background: var(--gem-bg-blur) !important; }
 
 #heoMusic-page .aplayer-info .aplayer-time .aplayer-time-inner { max-width: 100%; box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
-
-/* 档案区统一 border-box（vendor 样式基线是 content-box，不动播放器本身） */
 .archive *, .archive *::before, .archive *::after,
-.spectrum-strip, .spectrum-strip * {
-  box-sizing: border-box;
+.spectrum-strip, .spectrum-strip *,
+.top-nav, .top-nav * { box-sizing: border-box; }
+
+/* ---------------- 无障碍：焦点与动效 ---------------- */
+a:focus-visible, button:focus-visible, input:focus-visible,
+select:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--gem-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
 }
 
-/* 按钮重置（vendor 样式未覆盖档案区按钮） */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 8px;
+  z-index: 200;
+  padding: 10px 18px;
+  background: var(--gem-brand);
+  color: #fff;
+  border-radius: var(--r-btn);
+}
+.skip-link:focus { left: 8px; }
+
+/* ---------------- 播放器浅色化（覆盖 main.css） ---------------- */
+#heoMusic-page .aplayer-info .aplayer-music .aplayer-author,
+#heoMusic-page .aplayer-info .aplayer-music .aplayer-title { color: var(--gem-stage-text) !important; }
+
+#heoMusic-page .aplayer-info .aplayer-lrc p {
+  color: var(--gem-stage-text) !important;
+}
+#heoMusic-page .aplayer-info .aplayer-lrc p:hover { background: var(--gem-hover) !important; }
+#heoMusic-page .aplayer-info .aplayer-lrc p.aplayer-lrc-current:hover { background: var(--gem-active-bg) !important; }
+#heoMusic-page .aplayer-info .aplayer-lrc p.aplayer-lrc-current {
+  text-shadow: 0 2px 16px rgba(123, 95, 196, 0.28) !important;
+}
+
+#heoMusic-page .aplayer-info .aplayer-controller .aplayer-played { background: var(--gem-bar) !important; }
+#heoMusic-page .aplayer-info .aplayer-controller .aplayer-thumb { background: #fff !important; box-shadow: var(--sh-btn); }
+#heoMusic-page .aplayer-info .aplayer-time .aplayer-icon path { fill: var(--gem-icon) !important; }
+#heoMusic-page .aplayer-info .aplayer-time,
+.aplayer .aplayer-info .aplayer-controller .aplayer-time { color: var(--gem-icon) !important; }
+.aplayer .aplayer-info .aplayer-controller .aplayer-volume-wrap .aplayer-volume-bar-wrap .aplayer-volume-bar .aplayer-volume {
+  background: var(--gem-bar) !important;
+}
+
+.aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar,
+.aplayer .aplayer-info .aplayer-controller .aplayer-bar-wrap .aplayer-bar .aplayer-loaded {
+  background: var(--gem-track) !important;
+}
+
+#heoMusic-page ol::-webkit-scrollbar-thumb { background-color: var(--gem-track) !important; }
+#heoMusic-page ol > li { opacity: 1; }
+#heoMusic-page ol > li span { color: var(--gem-text-2) !important; }
+#heoMusic-page ol > li:hover { background: var(--gem-hover) !important; }
+#heoMusic-page ol > li.aplayer-list-light { background: var(--gem-active-bg) !important; }
+#heoMusic-page ol > li.aplayer-list-light span,
+#heoMusic-page ol > li.aplayer-list-light .aplayer-list-title { color: var(--gem-brand-deep) !important; }
+body .s-sticker div { color: var(--gem-icon) !important; }
+
+/* ---------------- 顶部导航 ---------------- */
+.top-nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 56px;
+  padding: 8px clamp(16px, 4vw, 40px);
+  background: color-mix(in srgb, var(--gem-surface) 82%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--gem-border);
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-nav);
+  font-weight: 700;
+  color: var(--gem-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.nav-brand .brand-dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gem-brand), var(--gem-accent));
+}
+
+.nav-links {
+  display: flex;
+  gap: clamp(12px, 2.4vw, 28px);
+  margin-left: auto;
+}
+.nav-links a {
+  font-size: var(--fs-nav);
+  color: var(--gem-text-2);
+  text-decoration: none;
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  white-space: nowrap;
+}
+.nav-links a:hover, .nav-links a.active {
+  color: var(--gem-brand-deep);
+  border-bottom-color: var(--gem-brand);
+}
+
+.nav-tools { display: flex; align-items: center; gap: var(--sp-1); margin-left: var(--sp-2); }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px; height: 40px;
+  border: 1px solid var(--gem-border);
+  border-radius: var(--r-btn);
+  background: var(--gem-surface);
+  color: var(--gem-text-2);
+  font-size: 16px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.icon-btn:hover { background: var(--gem-brand-soft); color: var(--gem-brand-deep); transform: translateY(-1px); }
+
+@media (max-width: 720px) {
+  .top-nav { gap: var(--sp-2); }
+  .nav-links { gap: 14px; overflow-x: auto; scrollbar-width: none; }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-links a { font-size: var(--fs-small); }
+  .nav-brand span.brand-name { display: none; }
+  .nav-tools { margin-left: 0; }
+}
+
+/* ---------------- 通用组件 ---------------- */
 .archive button {
   background: none;
   border: none;
@@ -65,294 +297,385 @@ html { scroll-behavior: smooth; }
   cursor: pointer;
 }
 
-/* 播放器下方 · 紫色律动可视化条 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: var(--r-btn);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  border: 1px solid transparent;
+  background: var(--gem-brand);
+  color: #fff;
+  box-shadow: var(--sh-btn);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.btn:hover { background: var(--gem-brand-deep); transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+
+.pill-btn {
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--r-btn);
+  font-size: var(--fs-small);
+  color: var(--gem-brand-deep);
+  background: var(--gem-brand-soft);
+  border: 1px solid var(--gem-border);
+  transition: background var(--dur) var(--ease);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pill-btn:hover, .pill-btn.active { background: var(--gem-active-bg); }
+
+.chip {
+  min-height: 34px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: var(--fs-micro);
+  color: var(--gem-text-2);
+  border: 1px solid var(--gem-border);
+  background: var(--gem-surface);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.chip:hover { background: var(--gem-brand-soft); }
+.chip.active { color: #fff; background: var(--gem-brand); border-color: transparent; }
+
+/* ---------------- 档案区布局 ---------------- */
 .spectrum-strip {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 0 18px;
+  padding: 0 var(--sp-2);
   height: 84px;
 }
-
 #waveCanvas { width: 100%; height: 84px; display: block; }
 
-/* 「音乐档案」悬浮入口 */
 .archive-jump {
+  position: fixed;
+  right: 18px;
+  bottom: 76px;
+  z-index: 60;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  color: #fff;
+  background: var(--gem-brand);
+  border: none;
+  box-shadow: var(--sh-card-hover);
+  text-decoration: none;
+  transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.archive-jump:hover { transform: translateY(-3px); background: var(--gem-brand-deep); }
+.archive-jump span { margin-left: 6px; }
+
+.back-top {
   position: fixed;
   right: 18px;
   bottom: 18px;
   z-index: 60;
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--gem-light);
-  background: rgba(20, 16, 32, 0.85);
+  width: 44px; height: 44px;
+  border-radius: 50%;
   border: 1px solid var(--gem-border);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-  text-decoration: none;
-  transition: transform 0.2s ease, background 0.2s ease;
+  background: var(--gem-surface);
+  color: var(--gem-brand-deep);
+  font-size: 18px;
+  box-shadow: var(--sh-card);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
-.archive-jump:hover { transform: translateY(-3px); background: rgba(124, 58, 237, 0.4); }
-.archive-jump span { margin-left: 6px; }
+.back-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+.back-top:hover { background: var(--gem-brand-soft); }
 
-/* ================= 档案区 ================= */
 .archive {
   color: var(--gem-text);
   background:
-    radial-gradient(1100px 520px at 88% -60px, rgba(124, 58, 237, 0.24), transparent 65%),
-    radial-gradient(900px 460px at -12% 22%, rgba(217, 70, 239, 0.1), transparent 60%),
-    linear-gradient(180deg, rgba(13, 13, 17, 0) 0, var(--gem-bg) 140px), var(--gem-bg);
+    radial-gradient(1100px 520px at 88% -60px, rgba(123, 95, 196, 0.12), transparent 65%),
+    radial-gradient(900px 460px at -12% 22%, rgba(248, 187, 208, 0.1), transparent 60%),
+    var(--gem-bg);
   padding-top: 8px;
 }
-
-/* ================= 档案馆头图 ================= */
-.archive-hero {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: clamp(46px, 7vw, 92px) clamp(16px, 4vw, 40px) clamp(6px, 1.5vw, 18px);
-}
-
-.hero-kicker {
-  font-size: 12px;
-  letter-spacing: 6px;
-  color: var(--gem-magenta);
-  text-transform: uppercase;
-}
-
-.archive-hero h1 {
-  margin-top: 14px;
-  font-size: clamp(34px, 6.4vw, 62px);
-  line-height: 1.16;
-  letter-spacing: 2px;
-  background: linear-gradient(118deg, #ffffff 18%, var(--gem-light) 52%, var(--gem-magenta) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-.hero-sub {
-  max-width: 720px;
-  margin-top: 18px;
-  color: var(--gem-muted);
-  font-size: clamp(14px, 1.8vw, 16.5px);
-  line-height: 1.9;
-}
-
-.hero-stats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 34px;
-}
-
-.hero-stats .stat {
-  min-width: 150px;
-  padding: 18px 26px;
-  border-radius: 16px;
-  border: 1px solid var(--gem-border);
-  background: linear-gradient(160deg, rgba(168, 85, 247, 0.15), rgba(255, 255, 255, 0.03));
-}
-
-.hero-stats .stat b {
-  display: block;
-  font-size: clamp(22px, 3vw, 30px);
-  letter-spacing: 1px;
-  color: #fff;
-}
-
-.hero-stats .stat span {
-  display: block;
-  margin-top: 4px;
-  color: var(--gem-muted);
-  font-size: 12.5px;
-  letter-spacing: 2px;
+[data-theme="dark"] .archive {
+  background:
+    radial-gradient(1100px 520px at 88% -60px, rgba(124, 58, 237, 0.24), transparent 65%),
+    radial-gradient(900px 460px at -12% 22%, rgba(217, 70, 239, 0.1), transparent 60%),
+    var(--gem-bg);
 }
 
 .section {
   max-width: 1160px;
   margin: 0 auto;
-  padding: clamp(38px, 6vw, 70px) clamp(16px, 4vw, 40px) 0;
+  padding: clamp(38px, 6vw, 72px) clamp(16px, 4vw, 40px) 0;
 }
 
-.section-head { margin-bottom: 26px; }
-
+.section-head { margin-bottom: var(--sp-3); }
 .section-head h2 {
-  font-size: clamp(24px, 4vw, 36px);
-  letter-spacing: 2px;
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  letter-spacing: 1px;
   color: var(--gem-text);
+  line-height: 1.35;
 }
-
 .section-head h2::after {
   content: "";
   display: block;
-  width: 44px;
-  height: 4px;
+  width: 44px; height: 4px;
   margin-top: 10px;
   border-radius: 999px;
-  background: linear-gradient(90deg, var(--gem-purple), #d946ef);
+  background: linear-gradient(90deg, var(--gem-brand), var(--gem-accent));
+}
+.section-head p { color: var(--gem-text-2); font-size: var(--fs-small); margin-top: 10px; }
+
+/* ---------------- 头图 ---------------- */
+.archive-hero {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: clamp(46px, 7vw, 92px) clamp(16px, 4vw, 40px) clamp(6px, 1.5vw, 18px);
+}
+.hero-kicker {
+  font-size: var(--fs-micro);
+  letter-spacing: 6px;
+  color: var(--gem-brand-deep);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.archive-hero h1 {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-hero);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: 2px;
+  background: linear-gradient(118deg, var(--gem-text) 18%, var(--gem-brand) 55%, var(--gem-brand-deep) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="dark"] .archive-hero h1 {
+  background: linear-gradient(118deg, #ffffff 18%, var(--gem-light, #e9d5ff) 52%, var(--gem-magenta, #d946ef) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+.hero-sub {
+  max-width: 720px;
+  margin-top: var(--sp-2);
+  color: var(--gem-text-2);
+  font-size: clamp(14px, 1.8vw, 16.5px);
+  line-height: 1.9;
+}
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-4);
+}
+.hero-stats .stat {
+  min-width: 150px;
+  padding: 18px 26px;
+  border-radius: var(--r-card);
+  border: 1px solid var(--gem-border);
+  background: var(--gem-surface);
+  box-shadow: var(--sh-card);
+}
+.hero-stats .stat b {
+  display: block;
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: 1px;
+  color: var(--gem-brand-deep);
+}
+.hero-stats .stat span {
+  display: block;
+  margin-top: 4px;
+  color: var(--gem-text-2);
+  font-size: var(--fs-micro);
+  letter-spacing: 2px;
 }
 
-.section-head p { color: var(--gem-muted); font-size: 14px; margin-top: 10px; }
-
-/* ================= 专辑时间线 ================= */
+/* ---------------- 专辑时间线 ---------------- */
 .album-track {
   display: flex;
-  gap: 20px;
+  gap: var(--sp-3);
   overflow-x: auto;
   padding: 6px 4px 26px;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
 }
-
 .album-card {
   flex: 0 0 262px;
   scroll-snap-align: start;
-  background: linear-gradient(170deg, rgba(168, 85, 247, 0.1), var(--gem-card));
+  background: var(--gem-surface);
   border: 1px solid var(--gem-border);
-  border-radius: 18px;
-  padding: 15px;
+  border-radius: var(--r-card);
+  padding: var(--sp-2);
   cursor: pointer;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: var(--sh-card);
+  transition: transform var(--dur-slow) var(--ease), box-shadow var(--dur-slow) var(--ease), border-color var(--dur-slow) var(--ease);
 }
 .album-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(168, 85, 247, 0.5);
-  box-shadow: 0 18px 44px rgba(88, 28, 160, 0.3);
+  border-color: var(--gem-brand);
+  box-shadow: var(--sh-card-hover);
 }
-
 .album-card img {
   width: 100%;
   height: auto;
   aspect-ratio: 1 / 1;
-  border-radius: 12px;
+  border-radius: 8px;
   object-fit: cover;
-  box-shadow: 0 12px 32px rgba(88, 28, 160, 0.35);
 }
-
-.album-card h3 { font-size: 16.5px; margin-top: 12px; color: var(--gem-text); }
-
+.album-card h3 { font-size: var(--fs-h3); margin-top: var(--sp-2); color: var(--gem-text); font-weight: 700; }
 .album-meta {
   display: flex;
   justify-content: space-between;
-  color: var(--gem-muted);
-  font-size: 12.5px;
+  gap: var(--sp-1);
+  color: var(--gem-text-2);
+  font-size: var(--fs-micro);
   margin-top: 5px;
 }
-
 .album-blurb {
-  color: var(--gem-muted);
-  font-size: 12px;
-  margin-top: 8px;
+  color: var(--gem-text-2);
+  font-size: var(--fs-micro);
+  margin-top: var(--sp-1);
+  line-height: 1.7;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-/* ================= 全部歌曲 ================= */
+/* ---------------- 全部歌曲 ---------------- */
 .lib-toolbar {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--sp-2);
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  margin-bottom: var(--sp-2);
 }
-
 #searchInput {
   flex: 1 1 220px;
   min-width: 0;
-  padding: 11px 16px;
-  border-radius: 12px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: var(--r-input);
   border: 1px solid var(--gem-border);
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--gem-surface);
   color: var(--gem-text);
-  font-size: 14px;
+  font-size: var(--fs-body);
+  font-family: inherit;
   outline: none;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
-#searchInput:focus { border-color: var(--gem-purple); }
-
+#searchInput::placeholder { color: var(--gem-text-3); }
+#searchInput:focus {
+  border-color: var(--gem-brand);
+  box-shadow: 0 0 0 3px var(--gem-brand-soft);
+}
 #sortSelect {
-  padding: 11px 14px;
-  border-radius: 12px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--r-input);
   border: 1px solid var(--gem-border);
-  background: #17131f;
+  background: var(--gem-surface);
   color: var(--gem-text);
-  font-size: 13.5px;
+  font-size: var(--fs-small);
+  font-family: inherit;
   cursor: pointer;
 }
-
-.pill-btn {
-  padding: 9px 18px;
-  border-radius: 999px;
-  font-size: 13px;
-  color: var(--gem-light);
-  background: rgba(168, 85, 247, 0.12);
-  border: 1px solid rgba(168, 85, 247, 0.3);
-  transition: background 0.2s ease;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.pill-btn:hover, .pill-btn.active { background: rgba(168, 85, 247, 0.32); }
-
-.chip {
-  padding: 6px 14px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  color: var(--gem-muted);
-  border: 1px solid var(--gem-border);
-  background: transparent;
-  cursor: pointer;
-}
-.chip.active { color: #fff; background: var(--gem-purple-deep); border-color: transparent; }
 
 .lib-table {
   border: 1px solid var(--gem-border);
-  border-radius: 14px;
+  border-radius: var(--r-card);
   overflow: hidden;
+  background: var(--gem-surface);
+  box-shadow: var(--sh-card);
 }
-
 .lib-row {
   display: grid;
   grid-template-columns: 46px 1fr 190px 70px 44px;
   align-items: center;
-  gap: 10px;
-  padding: 11px 18px;
-  font-size: 14px;
-  border-bottom: 1px solid rgba(168, 85, 247, 0.08);
+  gap: var(--sp-2);
+  padding: 12px 18px;
+  font-size: var(--fs-body);
+  border-bottom: 1px solid var(--gem-border);
+  transition: background var(--dur) var(--ease);
 }
 .lib-row:last-child { border-bottom: none; }
-
 .lib-row-head {
-  color: var(--gem-muted);
-  font-size: 12px;
+  color: var(--gem-text-2);
+  font-size: var(--fs-micro);
   letter-spacing: 1px;
-  background: rgba(168, 85, 247, 0.06);
+  background: var(--gem-brand-soft);
 }
+.lib-row.song-row { cursor: pointer; }
+.lib-row.song-row:hover { background: var(--gem-hover); }
+.lib-row.song-row.current { background: var(--gem-active-bg); }
 
-.lib-row.song-row { cursor: pointer; transition: background 0.15s ease; }
-.lib-row.song-row:hover { background: rgba(168, 85, 247, 0.1); }
-.lib-row.song-row.current { background: rgba(168, 85, 247, 0.2); }
-
-.cell-idx { color: var(--gem-muted); font-variant-numeric: tabular-nums; }
+.cell-idx { color: var(--gem-text-3); font-variant-numeric: tabular-nums; }
 .cell-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gem-text); }
-.cell-name small { display: block; color: var(--gem-muted); font-size: 11.5px; }
-.cell-album, .cell-year { color: var(--gem-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cell-name b { font-weight: 600; }
+.cell-name small { display: block; color: var(--gem-text-2); font-size: var(--fs-micro); }
+.cell-album, .cell-year {
+  color: var(--gem-text-2);
+  font-size: var(--fs-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 .fav-mini {
-  font-size: 16px;
-  color: rgba(156, 143, 184, 0.5);
-  padding: 0 2px;
+  font-size: 17px;
+  color: var(--gem-text-3);
+  padding: 4px 6px;
   line-height: 1;
+  border-radius: 6px;
   cursor: pointer;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
-.fav-mini.on { color: #e879f9; }
+.fav-mini:hover { background: var(--gem-hover); transform: scale(1.12); }
+.fav-mini.on { color: var(--gem-danger); }
 
-.lib-empty { padding: 34px; text-align: center; color: var(--gem-muted); }
+.lib-empty {
+  padding: 40px var(--sp-3);
+  text-align: center;
+  color: var(--gem-text-2);
+}
+.lib-empty .empty-icon {
+  display: block;
+  font-size: 34px;
+  margin-bottom: var(--sp-1);
+  opacity: 0.6;
+}
 
-/* ================= 里程碑 ================= */
+/* 加载骨架 */
+.skeleton-row {
+  display: grid;
+  grid-template-columns: 46px 1fr 190px 70px 44px;
+  gap: var(--sp-2);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--gem-border);
+}
+.skeleton-row i {
+  display: block;
+  height: 14px;
+  border-radius: 7px;
+  background: linear-gradient(90deg, var(--gem-brand-soft), var(--gem-hover), var(--gem-brand-soft));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s var(--ease) infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ---------------- 里程碑 ---------------- */
 .mile-track {
   display: flex;
-  gap: 26px;
+  gap: var(--sp-3);
   overflow-x: auto;
   padding: 30px 4px 36px;
   scroll-snap-type: x proximity;
@@ -365,23 +688,26 @@ html { scroll-behavior: smooth; }
   left: 0; right: 0;
   top: 50%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.4), rgba(217, 70, 239, 0.5), rgba(168, 85, 247, 0.4), transparent);
+  background: linear-gradient(90deg, transparent, var(--gem-brand), var(--gem-accent), var(--gem-brand), transparent);
+  opacity: 0.5;
 }
-
 .mile-node {
   flex: 0 0 320px;
-  min-width: 0;
   scroll-snap-align: center;
-  background: #14101d;
+  background: var(--gem-surface);
   border: 1px solid var(--gem-border);
-  border-radius: 16px;
-  padding: 16px;
+  border-radius: var(--r-card);
+  padding: 14px;
   position: relative;
-  z-index: 1;
+  box-shadow: var(--sh-card);
+  transition: transform var(--dur-slow) var(--ease), box-shadow var(--dur-slow) var(--ease);
 }
-.mile-node:nth-child(even) { transform: translateY(-34px); }
+.mile-node:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--sh-card-hover);
+}
 
-.m-visual { position: relative; min-width: 0; border-radius: 12px; overflow: hidden; }
+.m-visual { position: relative; min-width: 0; border-radius: 8px; overflow: hidden; }
 .m-visual img, .m-visual svg {
   width: 100%;
   height: auto;
@@ -397,7 +723,6 @@ html { scroll-behavior: smooth; }
   background: linear-gradient(180deg, transparent 52%, rgba(10, 6, 20, 0.72));
   pointer-events: none;
 }
-
 .m-year {
   position: absolute;
   left: 14px; bottom: 8px;
@@ -409,52 +734,113 @@ html { scroll-behavior: smooth; }
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75);
 }
 
-.mile-node h3 { font-size: 16.5px; margin: 12px 0 6px; color: var(--gem-light); }
-.mile-node p { color: var(--gem-muted); font-size: 13px; }
-
-/* 入场动效 */
-.reveal { opacity: 0; transform: translateY(26px); }
-.mile-node:nth-child(even).reveal { transform: translateY(-8px); }
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+.mile-node h3 {
+  font-size: var(--fs-h3);
+  margin-top: var(--sp-2);
+  color: var(--gem-text);
+  font-weight: 700;
 }
-.mile-node:nth-child(even).reveal.visible { transform: translateY(-34px); }
+.mile-node p {
+  color: var(--gem-text-2);
+  font-size: var(--fs-small);
+  margin-top: var(--sp-1);
+  line-height: 1.8;
+}
 
-/* ================= 页脚 ================= */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ---------------- 页脚 ---------------- */
 .site-foot {
-  margin-top: clamp(50px, 8vw, 90px);
-  padding: 30px clamp(16px, 4vw, 48px) 60px;
-  border-top: 1px solid rgba(168, 85, 247, 0.12);
-  color: var(--gem-muted);
-  font-size: 12.5px;
+  max-width: 1160px;
+  margin: clamp(48px, 8vw, 96px) auto 0;
+  padding: var(--sp-4) clamp(16px, 4vw, 40px) var(--sp-6);
+  border-top: 1px solid var(--gem-border);
   text-align: center;
-  background: var(--gem-bg);
+  color: var(--gem-text-2);
+  font-size: var(--fs-micro);
 }
-.site-foot p { margin: 4px 0; }
-.site-foot a { color: var(--gem-light); }
+.site-foot p { margin-bottom: 8px; }
+.site-foot a { color: var(--gem-brand-deep); text-decoration: underline; text-underline-offset: 3px; }
 
-/* ================= 响应式 ================= */
-@media (max-width: 768px) {
-  .lib-row { grid-template-columns: 34px 1fr 56px 38px; padding: 10px 12px; }
-  .col-album, .cell-album { display: none; }
+/* ---------------- 404 页 ---------------- */
+.nf-wrap {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  text-align: center;
+  padding: var(--sp-4);
+  background: var(--gem-bg);
+  color: var(--gem-text);
+  font-family: var(--font-ui);
+}
+.nf-code {
+  font-size: clamp(64px, 12vw, 120px);
+  font-weight: 800;
+  line-height: 1;
+  background: linear-gradient(118deg, var(--gem-text), var(--gem-brand));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.nf-wrap h1 { font-size: clamp(22px, 4vw, 30px); }
+.nf-wrap p { color: var(--gem-text-2); max-width: 460px; }
+.nf-links { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; margin-top: var(--sp-2); }
 
-  .mile-track {
-    flex-direction: column;
-    overflow-x: visible;
-    gap: 18px;
-    padding-left: 26px;
+/* ---------------- 响应式 ---------------- */
+@media (max-width: 960px) {
+  .album-track { gap: var(--sp-2); }
+  .album-card { flex-basis: 232px; }
+}
+@media (max-width: 767px) {
+  /* 背景模糊层与列表抽屉在小屏收敛到视口内，避免水平溢出 */
+  #music_bg {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
   }
-  .mile-track::before {
-    left: 8px; right: auto;
-    top: 0; bottom: 0;
-    width: 2px; height: auto;
+  #music_bg::before {
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
   }
-  .mile-node { flex: none; width: 100%; min-width: 0; }
-  .mile-node:nth-child(even),
-  .mile-node:nth-child(even).reveal,
-  .mile-node:nth-child(even).reveal.visible { transform: translateY(0); }
-
-  .archive-jump { right: 12px; bottom: 12px; font-size: 12px; padding: 9px 14px; }
+  #heoMusic-page .aplayer-list {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  /* 移动端也展示专辑封面（main.css 默认隐藏） */
+  #heoMusic-page .aplayer-pic {
+    display: block;
+    width: min(34vw, 150px);
+    height: min(34vw, 150px);
+    margin-top: 0;
+  }
+  #heoMusic-page .aplayer-left {
+    width: 36%;
+    min-width: 120px;
+  }
+  /* 移动端 main.css 将歌曲标题块 fixed 在视口底部，滚动后错位，隐藏（歌词首行即歌名） */
+  #heoMusic-page .aplayer-info .aplayer-music { display: none; }
+  .lib-row {
+    grid-template-columns: 36px 1fr 44px;
+    padding: 12px 14px;
+    gap: var(--sp-1);
+  }
+  .lib-row-head .col-album,
+  .lib-row .cell-album,
+  .lib-row-head .col-year,
+  .lib-row .cell-year { display: none; }
+  .skeleton-row { grid-template-columns: 36px 1fr 44px; padding: 12px 14px; }
+  .mile-node { flex-basis: 280px; }
+  .hero-stats .stat { min-width: 132px; padding: 14px 20px; }
+  .archive-jump { bottom: 72px; padding: 9px 14px; font-size: var(--fs-micro); }
 }
