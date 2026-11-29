@@ -52,23 +52,26 @@ function hookPlayer(attempt) {
     return;
   }
   const ap = window.ap;
-  const curName = () => (ap.list.audios[ap.list.index] || {}).name || "";
+  const curName = () => {
+    try { return (ap.list.audios[ap.list.index] || {}).name || ""; } catch (e) { return ""; }
+  };
+  const sync = () => syncBg(curName());
 
-  syncBg(curName());
-  ap.on("listswitch", () => syncBg(curName()));
-  ap.on("play", () => {
-    if (bgWrap && bgWrap.classList.contains("on") && bgVideo.paused) {
-      const p = bgVideo.play();
-      if (p && p.catch) p.catch(function () {});
-    }
-  });
+  sync();
+  /* 多路兜底确保切歌必联动：APlayer 事件 / audio 事件 / 轮询 */
+  try { ap.on("listswitch", sync); } catch (e) {}
+  try { ap.on("play", sync); } catch (e) {}
+  try { ap.audio.addEventListener("play", sync); } catch (e) {}
+  setInterval(sync, 1000);
 
   /* 深链：#歌曲名 或 ?song=歌曲名 定位到具体歌曲 */
   const want = decodeURIComponent((location.hash || "").replace(/^#/, "")) ||
     new URLSearchParams(location.search).get("song") || "";
   if (want && want !== "top") {
-    const i = ap.list.audios.findIndex((a) => normName(a.name).indexOf(normName(want)) >= 0);
-    if (i >= 0) ap.list.switch(i);
+    try {
+      const i = ap.list.audios.findIndex((a) => normName(a.name).indexOf(normName(want)) >= 0);
+      if (i >= 0) ap.list.switch(i);
+    } catch (e) {}
   }
 }
 
