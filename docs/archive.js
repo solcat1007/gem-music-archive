@@ -290,6 +290,14 @@ function bindEvents() {
     backTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   }
 
+  /* 「音乐档案」悬浮入口：进入档案区后隐藏，避免遮挡右侧内容 */
+  const jump = document.querySelector(".archive-jump");
+  if (jump) {
+    const onJump = () => jump.classList.toggle("hide", window.scrollY > 420);
+    window.addEventListener("scroll", onJump, { passive: true });
+    onJump();
+  }
+
   /* 导航高亮当前分区 */
   const navLinks = document.querySelectorAll(".nav-links a");
   const secIo = new IntersectionObserver(

@@ -370,6 +370,7 @@ body .s-sticker div { color: var(--gem-icon) !important; }
   transition: transform var(--dur) var(--ease), background var(--dur) var(--ease);
 }
 .archive-jump:hover { transform: translateY(-3px); background: var(--gem-brand-deep); }
+.archive-jump.hide { opacity: 0; pointer-events: none; transform: translateY(8px); }
 .archive-jump span { margin-left: 6px; }
 
 .back-top {
