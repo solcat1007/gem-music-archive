@@ -5,7 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>G.E.M. 邓紫棋音乐档案馆</title>
-  <meta name="description" content="G.E.M. 邓紫棋音乐档案馆 —— 30 首代表作在线播放（HeoMusic 播放器），附 12 张专辑时间线、全部歌曲库与 8 座演艺里程碑。">
+  <meta name="description" content="G.E.M. 邓紫棋音乐档案馆 —— 30 首代表作在线播放，滚动歌词同步，原版 MV 背景影像。">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="apple-touch-icon" href="./img/icon-r.webp">
   <meta name="apple-mobile-web-app-title" content="GEM音乐">
@@ -15,14 +15,14 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="G.E.M. 邓紫棋音乐档案馆">
   <meta property="og:title" content="G.E.M. 邓紫棋音乐档案馆 · 30 首代表作在线播放">
-  <meta property="og:description" content="12 张专辑时间线、全部歌曲库与 8 座演艺里程碑，重新认识 G.E.M. 邓紫棋的音乐版图。">
+  <meta property="og:description" content="滚动歌词同步 · 原版 MV 背景影像，一个纯粹的音乐播放台。">
   <meta property="og:image" content="https://solcat1007.github.io/gem-music-archive/images/og-cover.jpg">
   <meta property="og:url" content="https://solcat1007.github.io/gem-music-archive/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="G.E.M. 邓紫棋音乐档案馆">
-  <meta name="twitter:description" content="30 首代表作在线播放 · 12 张专辑时间线 · 8 座演艺里程碑">
+  <meta name="twitter:description" content="30 首代表作在线播放 · 滚动歌词 · 原版 MV 背景">
   <meta name="twitter:image" content="https://solcat1007.github.io/gem-music-archive/images/og-cover.jpg">
-  <link rel="stylesheet" type="text/css" href="./docs/theme.css?v=12">
+  <link rel="stylesheet" type="text/css" href="./docs/theme.css?v=13">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#f5f5f5">
   <script>
@@ -38,250 +38,28 @@
     "alternateName": "G.E.M.",
     "url": "https://solcat1007.github.io/gem-music-archive/",
     "genre": ["华语流行", "Pop"],
-    "description": "G.E.M. 邓紫棋音乐档案馆：30 首代表作在线播放，附 12 张专辑时间线与 8 座演艺里程碑。",
-    "album": [
-      {"@type": "MusicAlbum", "name": "G.E.M.", "datePublished": "2008"},
-      {"@type": "MusicAlbum", "name": "18...", "datePublished": "2009"},
-      {"@type": "MusicAlbum", "name": "MySecret", "datePublished": "2010"},
-      {"@type": "MusicAlbum", "name": "Xposed", "datePublished": "2012"},
-      {"@type": "MusicAlbum", "name": "新的心跳", "datePublished": "2015"},
-      {"@type": "MusicAlbum", "name": "摩天动物园", "datePublished": "2019"},
-      {"@type": "MusicAlbum", "name": "启示录", "datePublished": "2022"},
-      {"@type": "MusicAlbum", "name": "T.I.M.E.", "datePublished": "2023"},
-      {"@type": "MusicAlbum", "name": "Revelación", "datePublished": "2023"},
-      {"@type": "MusicAlbum", "name": "I AM GLORIA", "datePublished": "2025"}
-    ]
+    "description": "G.E.M. 邓紫棋音乐档案馆：30 首代表作在线播放，滚动歌词同步，原版 MV 背景影像。"
   }
   </script>
 </head>
 <body id="top">
 
-<a class="skip-link" href="#archive">跳到主要内容</a>
+<!-- 原版 MV 背景：当前播放曲目有 MV 时自动播放，无 MV 回落专辑封面模糊 -->
+<div id="bgVideoWrap" aria-hidden="true">
+  <video id="bgVideo" muted loop playsinline preload="auto"></video>
+</div>
 
-<header class="top-nav" id="topNav">
-  <a class="nav-brand" href="#top"><span class="brand-dot"></span><span class="brand-name">G.E.M. 音乐档案馆</span></a>
-  <nav class="nav-links" aria-label="页面导航">
-    <a href="#lyrics">歌词</a>
-    <a href="#albums">专辑</a>
-    <a href="#library">曲库</a>
-    <a href="#mv">MV</a>
-    <a href="#milestones">里程碑</a>
-    <a href="#top">播放台</a>
-  </nav>
-  <div class="nav-tools">
-    <button class="icon-btn" id="themeToggle" aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">◐</button>
-    <a class="pill-btn" href="https://github.com/solcat1007/gem-music-archive" target="_blank" rel="noopener">GitHub</a>
-  </div>
-</header>
+<button class="theme-float" id="themeToggle" aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">◐</button>
 
 <!-- ===== HeoMusic 播放器（开源壳：APlayer + 本地曲库） ===== -->
 <div id="heoMusic-page">
 </div>
 
-<!-- 播放器区域 · 紫色律动可视化 -->
-<div class="spectrum-strip">
-  <canvas id="waveCanvas"></canvas>
-</div>
-
-<a class="archive-jump" href="#archive">音乐档案 · 专辑 / 曲库 / 里程碑 <span>↓</span></a>
-<button class="back-top" id="backTop" aria-label="回到顶部" title="回到顶部">↑</button>
-
-<main id="archive" class="archive">
-
-  <!-- ============ 档案馆头图 · 宏观概览 ============ -->
-  <header class="archive-hero reveal">
-    <p class="hero-kicker">G.E.M. MUSIC ARCHIVE · 2008 — 2026</p>
-    <h1>十八年星光<br>一座音乐档案馆</h1>
-    <p class="hero-sub">从蜂鸟音乐的首张同名 EP，到《I AM GLORIA》重录计划与 2026 新一轮创作周期 —— 按专辑、按年份、按里程碑，重新认识 G.E.M. 邓紫棋的音乐版图。</p>
-    <div class="hero-stats">
-      <div class="stat"><b>30</b><span>首代表作</span></div>
-      <div class="stat"><b>12</b><span>张专辑企划</span></div>
-      <div class="stat"><b>2008—2026</b><span>音乐年表</span></div>
-      <div class="stat"><b>8</b><span>座演艺里程碑</span></div>
-    </div>
-  </header>
-
-  <!-- ============ 同步歌词 ============ -->
-  <section id="lyrics" class="section">
-    <div class="section-head reveal">
-      <h2>同步歌词</h2>
-      <p>随播放进度自动滚动，与顶部播放台实时联动</p>
-    </div>
-    <div class="lyric-panel reveal">
-      <div class="np-card">
-        <img id="npCover" src="images/covers/gem2008.jpg" alt="当前播放专辑封面">
-        <h3 id="npName">Where Did U Go</h3>
-        <p id="npMeta">《G.E.M.》 · 2008 · G.E.M. 邓紫棋</p>
-        <p class="np-hint">播放任意歌曲，歌词将随进度同步滚动</p>
-      </div>
-      <div class="lyric-scroll" id="lyricScroll">
-        <div id="lyricLines">
-          <div class="lyric-line muted">等待播放…</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 专辑时间线 ============ -->
-  <section id="albums" class="section">
-    <div class="section-head">
-      <h2>专辑时间线</h2>
-      <p>2008 — 2026 · 点击专辑卡片可筛选该专辑曲目</p>
-    </div>
-    <div class="album-track" id="albumTrack"></div>
-  </section>
-
-  <!-- ============ 全部歌曲 ============ -->
-  <section id="library" class="section">
-    <div class="section-head">
-      <h2>全部歌曲</h2>
-      <p>与播放器共用同一份 memp.json 数据源 · 点击任意歌曲即在上方播放台播放</p>
-    </div>
-
-    <div class="lib-toolbar">
-      <input type="search" id="searchInput" placeholder="搜索歌名 / 专辑名…" aria-label="搜索歌曲">
-      <select id="sortSelect" aria-label="排序字段">
-        <option value="year">按年份</option>
-        <option value="album">按专辑</option>
-        <option value="name">按歌名</option>
-      </select>
-      <button id="sortDirBtn" class="pill-btn" title="切换升降序" aria-label="切换排序方向">升序</button>
-      <button class="chip active" data-libfilter="all">全部</button>
-      <button class="chip" data-libfilter="fav">我的收藏</button>
-    </div>
-
-    <div class="lib-table">
-      <div class="lib-row lib-row-head">
-        <span>#</span><span>歌名</span><span class="col-album">专辑</span><span class="col-year">年份</span><span></span>
-      </div>
-      <div id="libRows" aria-live="polite">
-        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
-        <div class="skeleton-row"><i></i><i></i><i></i><i></i><i></i></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ 里程碑时间轴 ============ -->
-  <!-- ============ MV 影像 ============ -->
-  <section id="mv" class="section">
-    <div class="section-head reveal">
-      <h2>MV 影像</h2>
-      <p>影像化的故事 · 点击右侧曲目切换视频窗口</p>
-    </div>
-    <div class="mv-stage reveal">
-      <div class="mv-window">
-        <video id="mvVideo" controls playsinline preload="metadata"></video>
-        <div class="mv-caption">
-          <div>
-            <h3 id="mvTitle">泡沫</h3>
-            <p id="mvMeta">《Xposed》 · 2012</p>
-          </div>
-          <span class="mv-badge">官方 MV</span>
-        </div>
-        <p class="mv-desc" id="mvDesc"></p>
-      </div>
-      <div class="mv-list" id="mvList"></div>
-    </div>
-    <p class="mv-note">MV 素材取自网络公开视频（B 站官方 MV 4K/8K 修复版），仅作非商业粉丝存档展示；如有版权方异议可随时移除。</p>
-  </section>
-
-  <section id="milestones" class="section">
-    <div class="section-head">
-      <h2>纪念剪影 · 演艺里程碑</h2>
-      <p>桌面端可横向滚动浏览，移动端自动转为纵向时间轴</p>
-    </div>
-
-    <div class="mile-track" id="mileTrack">
-
-      <article class="mile-node reveal">
-        <div class="m-visual">
-          <img src="images/miles/mile1.jpg" alt="2011 红馆最年轻女歌手" loading="lazy">
-          <div class="m-year">2011</div>
-        </div>
-        <h3>红馆最年轻女歌手</h3>
-        <p>19 岁在香港红馆举行 5 场个人演唱会，成为最年轻登上红馆开个唱的女歌手。</p>
-      </article>
-
-      <article class="mile-node reveal">
-        <div class="m-visual">
-          <img src="images/miles/mile2.jpg" alt="2013 金曲奖最年轻入围者" loading="lazy">
-          <div class="m-year">2013</div>
-        </div>
-        <h3>金曲奖最年轻入围者</h3>
-        <p>凭《Xposed》入围金曲奖最佳国语女歌手；X.X.X. Live 巡演启动，成为红馆开满 10 场的最年轻华人歌手。</p>
-      </article>
-
-      <article class="mile-node reveal">
-        <div class="m-visual">
-          <img src="images/miles/mile3.jpg" alt="2014 我是歌手舞台" loading="lazy">
-          <div class="m-year">2014</div>
-        </div>
-        <h3>《我是歌手》打开内地市场</h3>
-        <p>参加《我是歌手第二季》，以极具爆发力的舞台打开内地市场，单年收听数据爆发式增长。</p>
-      </article>
-
-      <article class="mile-node reveal">
-        <div class="m-visual">
-          <img src="images/miles/mile4.jpg" alt="X.X.X. Live 世界巡演" loading="lazy">
-          <div class="m-year">2013–2015</div>
-        </div>
-        <h3>X.X.X. Live 世界巡演</h3>
-        <p>世界巡演最终完成 73 场，打破当时华语女歌手单轮巡演场次纪录。</p>
-      </article>
-
-      <article class="mile-node reveal">
-        <div class="m-visual">
-          <img src="images/miles/mile5.jpg" alt="摩天动物园与金曲评审团奖" loading="lazy">
-          <div class="m-year">2019</div>
-        </div>
-        <h3>《摩天动物园》与金曲评审团奖</h3>
-        <p>《摩天动物园》发行，获第 31 届金曲奖评审团奖，城市寓言式的创作再获肯定。</p>
-      </article>
-
-      <article class="mile-node reveal">
-        <div class="m-visual">
-          <img src="images/miles/mile6.jpg" alt="I AM GLORIA 世界巡演" loading="lazy">
-          <div class="m-year">2023–2026</div>
-        </div>
-        <h3>I AM GLORIA 世界巡演</h3>
-        <p>历时 3 年共 182 场，其中 170 场为体育场专场，获吉尼斯世界纪录「独唱艺人演唱会单次巡演体育场专场次数最多」认证。</p>
-      </article>
-
-      <article class="mile-node reveal">
-        <div class="m-visual">
-          <img src="images/miles/mile7.jpg" alt="重录专辑 I AM GLORIA" loading="lazy">
-          <div class="m-year">2025</div>
-        </div>
-        <h3>重录专辑《I AM GLORIA》</h3>
-        <p>重录专辑《I AM GLORIA》发行，把作品的版权与表达重新握在自己手里，标志创作自主阶段。</p>
-      </article>
-
-      <article class="mile-node reveal">
-        <div class="m-visual">
-          <img src="images/miles/mile8.jpg" alt="2026 新一轮创作周期" loading="lazy">
-          <div class="m-year">2026</div>
-        </div>
-        <h3>新一轮创作周期</h3>
-        <p>先行曲《自由的你》《任天堂》陆续发布，开启新一轮创作周期。</p>
-      </article>
-
-    </div>
-  </section>
-</main>
-
-<footer class="site-foot">
-  <p>G.E.M. 邓紫棋音乐档案馆 · 非官方粉丝档案站，纯静态，部署于 GitHub Pages</p>
-  <p>播放器：<a href="https://github.com/zhheo/HeoMusic" target="_blank" rel="noopener">HeoMusic</a>（APlayer 魔改版）· 音频经 GitHub Pages 同源分发，多 CDN 源自动容错</p>
-  <p>音频版权归原版权方与艺人所有，本站仅作粉丝交流与技术展示，不用于任何商业用途 · 歌词可替换 lrc/ 目录下同名 .lrc 文件</p>
-</footer>
+<p class="credit-line">G.E.M. 邓紫棋音乐档案馆 · 非官方粉丝站 · 音频与影像版权归原版权方及艺人所有，仅作非商业交流展示</p>
 
 <script src="./config.js?v=2"></script>
 <script src="./js/APlayer.min.js"></script>
 <script async data-pjax src="./js/main.js?v=3"></script>
-<script src="./docs/archive.js?v=6"></script>
+<script src="./docs/archive.js?v=7"></script>
 </body>
 </html>
