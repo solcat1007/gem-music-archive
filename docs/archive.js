@@ -301,7 +301,7 @@ function bindEvents() {
     },
     { threshold: 0.35 }
   );
-  ["albums", "library", "milestones"].forEach((id) => {
+  ["lyrics", "albums", "library", "mv", "milestones"].forEach((id) => {
     const el = $(id);
     if (el) secIo.observe(el);
   });
@@ -309,6 +309,116 @@ function bindEvents() {
   /* 首次用户手势时初始化音频图（可视化 + 确保 AudioContext 恢复） */
   document.addEventListener("pointerdown", initViz, { once: true });
   document.addEventListener("keydown", initViz, { once: true });
+}
+
+/* ---------- 同步歌词面板 ---------- */
+const lyricBox = { lines: [], idx: -1 };
+
+function parseLrc(text) {
+  return text
+    .split(/\r?\n/)
+    .map((line) => {
+      const m = line.match(/\[(\d+):(\d+)(?:\.(\d+))?\](.*)/);
+      if (!m) return null;
+      return {
+        t: parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (m[3] ? parseFloat("0." + m[3]) : 0),
+        text: m[4].trim(),
+      };
+    })
+    .filter((x) => x && x.text);
+}
+
+function loadLrc(song) {
+  const wrap = $("lyricLines");
+  if (!wrap || !song) return;
+  wrap.innerHTML = '<div class="lyric-line muted">歌词加载中…</div>';
+  lyricBox.lines = [];
+  lyricBox.idx = -1;
+  fetch(song.lrc)
+    .then((r) => (r.ok ? r.text() : Promise.reject(new Error("no lrc"))))
+    .then((text) => {
+      const lines = parseLrc(text);
+      lyricBox.lines = lines;
+      wrap.innerHTML = lines.length
+        ? lines.map((l) => '<p class="lyric-line">' + l.text + "</p>").join("")
+        : '<div class="lyric-line muted">LRC 文件暂无有效歌词行</div>';
+    })
+    .catch(() => {
+      wrap.innerHTML = '<div class="lyric-line muted">暂无歌词 · 将完整 LRC 保存为 ' + (song.lrc || "lrc/…") + " 即可显示</div>";
+    });
+}
+
+function syncLyrics(time) {
+  const wrap = $("lyricLines");
+  const box = $("lyricScroll");
+  if (!wrap || !box || !lyricBox.lines.length) return;
+  let idx = -1;
+  for (let i = 0; i < lyricBox.lines.length; i++) {
+    if (lyricBox.lines[i].t <= time + 0.15) idx = i;
+    else break;
+  }
+  if (idx === lyricBox.idx) return;
+  lyricBox.idx = idx;
+  const nodes = wrap.querySelectorAll(".lyric-line");
+  nodes.forEach((n, i) => n.classList.toggle("cur", i === idx));
+  const cur = nodes[idx];
+  if (cur) box.scrollTo({ top: cur.offsetTop - box.clientHeight / 2 + cur.clientHeight / 2, behavior: "smooth" });
+}
+
+function updateNowPlaying() {
+  const s = songs[state.current];
+  if (!s) return;
+  const cover = $("npCover"), name = $("npName"), meta = $("npMeta");
+  if (cover) { cover.src = s.cover; cover.alt = s.name + " 专辑封面"; }
+  if (name) name.textContent = s.name;
+  if (meta) meta.textContent = "《" + s.album + "》 · " + s.year + " · " + s.artist;
+  loadLrc(s);
+}
+
+/* ---------- MV 影像 ---------- */
+const MV_LIST = [
+  { id: "paomo", name: "泡沫", album: "Xposed", year: 2012, video: "videos/paomo.mp4", poster: "images/covers/xposed.jpg", desc: "官方 MV（2012）：玻璃与泡沫意象演绎一触即碎的失恋心事。" },
+  { id: "xindexintiao", name: "新的心跳", album: "新的心跳", year: 2015, video: "videos/xindexintiao.mp4", poster: "images/covers/newheartbeat.jpg", desc: "官方 MV（2015）：以心跳般的律动宣告沉睡之后的重新出发。" },
+  { id: "duoyuan", name: "多远都要在一起", album: "单曲 / OST 精选", year: 2015, video: "videos/duoyuan.mp4", poster: "images/covers/singles.jpg", desc: "官方 MV（2015）：跨越距离的思念告白，太空视角的经典长镜。" },
+  { id: "guangnian", name: "光年之外", album: "单曲 / OST 精选", year: 2016, video: "videos/guangnian.mp4", poster: "images/covers/singles.jpg", desc: "官方 MV（2016）：电影《太空潜航者》中文主题曲，星海相望的浪漫叙事。" },
+];
+
+function selectMv(i, autoplay) {
+  const m = MV_LIST[i];
+  const v = $("mvVideo");
+  if (!v || !m) return;
+  v.src = m.video;
+  v.poster = m.poster;
+  v.setAttribute("aria-label", m.name + " 概念影像视频");
+  $("mvTitle").textContent = m.name;
+  $("mvMeta").textContent = "《" + m.album + "》 · " + m.year + " · 官方 MV";
+  $("mvDesc").textContent = m.desc;
+  document.querySelectorAll(".mv-item").forEach((el, k) => el.classList.toggle("active", k === i));
+  if (autoplay) v.play().catch(() => {});
+}
+
+function renderMv() {
+  const list = $("mvList");
+  if (!list) return;
+  list.innerHTML = MV_LIST.map(
+    (m, i) =>
+      '<button class="mv-item' + (i === 0 ? " active" : "") + '" data-i="' + i + '" aria-label="播放 ' + m.name + ' 概念影像">' +
+      '<img src="' + m.poster + '" alt="' + m.name + ' MV 封面" loading="lazy">' +
+      '<span class="mv-item-info"><b>' + m.name + "</b><small>" + m.year + " · " + m.album + "</small></span>" +
+      '<span class="mv-play" aria-hidden="true">▶</span></button>'
+  ).join("");
+  selectMv(0, false);
+}
+
+function bindMv() {
+  const list = $("mvList");
+  if (!list) return;
+  const activate = (e) => {
+    const btn = e.target.closest(".mv-item");
+    if (!btn) return;
+    selectMv(parseInt(btn.dataset.i, 10), true);
+  };
+  list.addEventListener("click", activate);
 }
 
 /* ---------- 与 APlayer 实例挂钩（异步就绪） ---------- */
@@ -319,10 +429,12 @@ function hookPlayer(attempt) {
       if (e && typeof e.index === "number") state.current = e.index;
       else state.current = ap.list.index;
       highlightCurrent();
+      updateNowPlaying();
     });
     ap.on("play", () => {
       if (viz.ctx && viz.ctx.state === "suspended") viz.ctx.resume();
     });
+    ap.audio.addEventListener("timeupdate", () => syncLyrics(ap.audio.currentTime));
 
     /* 深链：#song-id 或 ?song=id 定位到具体歌曲 */
     const want = decodeURIComponent((location.hash || "").replace(/^#/, "")) ||
@@ -347,6 +459,9 @@ fetch("docs/memp.json")
     songs = data;
     renderAlbums();
     renderLibrary();
+    renderMv();
+    bindMv();
+    updateNowPlaying();
     bindEvents();
     observeReveals();
     hookPlayer(0);

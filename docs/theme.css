@@ -794,6 +794,144 @@ body .s-sticker div { color: var(--gem-icon) !important; }
 .nf-wrap p { color: var(--gem-text-2); max-width: 460px; }
 .nf-links { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: center; margin-top: var(--sp-2); }
 
+/* ---------------- 同步歌词面板 ---------------- */
+.lyric-panel {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--sp-3);
+  background: var(--gem-surface);
+  border: 1px solid var(--gem-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-card);
+  padding: var(--sp-3);
+}
+.np-card { text-align: center; min-width: 0; }
+.np-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: var(--sh-card);
+}
+.np-card h3 {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-h3);
+  color: var(--gem-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.np-card p { color: var(--gem-text-2); font-size: var(--fs-small); margin-top: 4px; }
+.np-hint { color: var(--gem-text-3) !important; font-size: var(--fs-micro) !important; margin-top: var(--sp-2); }
+
+.lyric-scroll {
+  position: relative;
+  height: 320px;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  scrollbar-width: none;
+}
+.lyric-scroll::-webkit-scrollbar { display: none; }
+.lyric-line {
+  margin: 0 0 14px;
+  padding: 2px 8px;
+  font-size: var(--fs-body);
+  color: var(--gem-text-2);
+  line-height: 1.8;
+  transition: color var(--dur) var(--ease), font-size var(--dur) var(--ease);
+}
+.lyric-line.cur {
+  color: var(--gem-brand-deep);
+  font-size: clamp(17px, 2.2vw, 21px);
+  font-weight: 700;
+}
+.lyric-line.muted { color: var(--gem-text-3); }
+
+/* ---------------- MV 影像 ---------------- */
+.mv-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+  gap: var(--sp-3);
+}
+.mv-window {
+  background: var(--gem-surface);
+  border: 1px solid var(--gem-border);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-card);
+  padding: var(--sp-2);
+  min-width: 0;
+}
+.mv-window video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  background: #000;
+  display: block;
+}
+.mv-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+.mv-caption h3 { font-size: var(--fs-h3); color: var(--gem-text); }
+.mv-caption p { color: var(--gem-text-2); font-size: var(--fs-small); margin-top: 2px; }
+.mv-badge {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: var(--fs-micro);
+  color: var(--gem-brand-deep);
+  background: var(--gem-brand-soft);
+  border: 1px solid var(--gem-border);
+}
+.mv-desc { color: var(--gem-text-2); font-size: var(--fs-small); margin-top: var(--sp-1); line-height: 1.8; }
+.mv-note { color: var(--gem-text-3); font-size: var(--fs-micro); margin-top: var(--sp-2); }
+.mv-note code {
+  background: var(--gem-brand-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.mv-list { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.mv-item {
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 10px;
+  border: 1px solid var(--gem-border);
+  border-radius: var(--r-card);
+  background: var(--gem-surface);
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.mv-item:hover { transform: translateY(-2px); box-shadow: var(--sh-card-hover); }
+.mv-item.active { border-color: var(--gem-brand); background: var(--gem-brand-soft); }
+.mv-item img {
+  width: 116px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.mv-item-info b { display: block; font-size: var(--fs-small); color: var(--gem-text); }
+.mv-item-info small { color: var(--gem-text-2); font-size: var(--fs-micro); }
+.mv-play { color: var(--gem-brand-deep); font-size: 14px; }
+
+@media (max-width: 960px) {
+  .mv-stage { grid-template-columns: 1fr; }
+  .mv-list { flex-direction: row; overflow-x: auto; scrollbar-width: thin; padding-bottom: 6px; }
+  .mv-item { flex: 0 0 240px; grid-template-columns: 84px minmax(0, 1fr); }
+  .mv-item img { width: 84px; }
+  .mv-play { display: none; }
+}
+
 /* ---------------- 响应式 ---------------- */
 @media (max-width: 960px) {
   .album-track { gap: var(--sp-2); }
@@ -841,6 +979,9 @@ body .s-sticker div { color: var(--gem-icon) !important; }
   .lib-row .cell-year { display: none; }
   .skeleton-row { grid-template-columns: 36px 1fr 44px; padding: 12px 14px; }
   .mile-node { flex-basis: 280px; }
+  .lyric-panel { grid-template-columns: 1fr; }
+  .np-card img { width: min(46vw, 180px); margin: 0 auto; display: block; }
+  .lyric-scroll { height: 260px; }
   .hero-stats .stat { min-width: 132px; padding: 14px 20px; }
   .archive-jump { bottom: 72px; padding: 9px 14px; font-size: var(--fs-micro); }
 }

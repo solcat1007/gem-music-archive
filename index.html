@@ -22,7 +22,7 @@
   <meta name="twitter:title" content="G.E.M. 邓紫棋音乐档案馆">
   <meta name="twitter:description" content="30 首代表作在线播放 · 12 张专辑时间线 · 8 座演艺里程碑">
   <meta name="twitter:image" content="https://solcat1007.github.io/gem-music-archive/images/og-cover.jpg">
-  <link rel="stylesheet" type="text/css" href="./docs/theme.css?v=10">
+  <link rel="stylesheet" type="text/css" href="./docs/theme.css?v=11">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#f5f5f5">
   <script>
@@ -61,8 +61,10 @@
 <header class="top-nav" id="topNav">
   <a class="nav-brand" href="#top"><span class="brand-dot"></span><span class="brand-name">G.E.M. 音乐档案馆</span></a>
   <nav class="nav-links" aria-label="页面导航">
-    <a href="#albums">专辑时间线</a>
-    <a href="#library">全部歌曲</a>
+    <a href="#lyrics">歌词</a>
+    <a href="#albums">专辑</a>
+    <a href="#library">曲库</a>
+    <a href="#mv">MV</a>
     <a href="#milestones">里程碑</a>
     <a href="#top">播放台</a>
   </nav>
@@ -98,6 +100,27 @@
       <div class="stat"><b>8</b><span>座演艺里程碑</span></div>
     </div>
   </header>
+
+  <!-- ============ 同步歌词 ============ -->
+  <section id="lyrics" class="section">
+    <div class="section-head reveal">
+      <h2>同步歌词</h2>
+      <p>随播放进度自动滚动，与顶部播放台实时联动</p>
+    </div>
+    <div class="lyric-panel reveal">
+      <div class="np-card">
+        <img id="npCover" src="images/covers/gem2008.jpg" alt="当前播放专辑封面">
+        <h3 id="npName">Where Did U Go</h3>
+        <p id="npMeta">《G.E.M.》 · 2008 · G.E.M. 邓紫棋</p>
+        <p class="np-hint">播放任意歌曲，歌词将随进度同步滚动</p>
+      </div>
+      <div class="lyric-scroll" id="lyricScroll">
+        <div id="lyricLines">
+          <div class="lyric-line muted">等待播放…</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- ============ 专辑时间线 ============ -->
   <section id="albums" class="section">
@@ -143,6 +166,29 @@
   </section>
 
   <!-- ============ 里程碑时间轴 ============ -->
+  <!-- ============ MV 影像 ============ -->
+  <section id="mv" class="section">
+    <div class="section-head reveal">
+      <h2>MV 影像</h2>
+      <p>影像化的故事 · 点击右侧曲目切换视频窗口</p>
+    </div>
+    <div class="mv-stage reveal">
+      <div class="mv-window">
+        <video id="mvVideo" controls playsinline preload="metadata"></video>
+        <div class="mv-caption">
+          <div>
+            <h3 id="mvTitle">泡沫</h3>
+            <p id="mvMeta">《Xposed》 · 2012</p>
+          </div>
+          <span class="mv-badge">官方 MV</span>
+        </div>
+        <p class="mv-desc" id="mvDesc"></p>
+      </div>
+      <div class="mv-list" id="mvList"></div>
+    </div>
+    <p class="mv-note">MV 素材取自 YouTube 公开视频（官方 MV 上传），仅作非商业粉丝存档展示；如有版权方异议可随时移除。</p>
+  </section>
+
   <section id="milestones" class="section">
     <div class="section-head">
       <h2>纪念剪影 · 演艺里程碑</h2>
@@ -236,6 +282,6 @@
 <script src="./config.js?v=2"></script>
 <script src="./js/APlayer.min.js"></script>
 <script async data-pjax src="./js/main.js?v=3"></script>
-<script src="./docs/archive.js?v=4"></script>
+<script src="./docs/archive.js?v=5"></script>
 </body>
 </html>
