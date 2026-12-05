@@ -5,7 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>G.E.M. 邓紫棋音乐档案馆</title>
-  <meta name="description" content="G.E.M. 邓紫棋音乐档案馆 —— 30 首代表作在线播放，滚动歌词同步，原版 MV 背景影像。">
+  <meta name="description" content="G.E.M. 邓紫棋音乐档案馆 —— 30 首代表作在线播放，滚动歌词同步，原版 MV 背景影像，附 2008–2023 藏品编年。">
   <link rel="icon" type="image/svg+xml" href="images/favicon.svg">
   <link rel="apple-touch-icon" href="./img/icon-r.webp">
   <meta name="apple-mobile-web-app-title" content="GEM音乐">
@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="G.E.M. 邓紫棋音乐档案馆">
   <meta property="og:title" content="G.E.M. 邓紫棋音乐档案馆 · 30 首代表作在线播放">
-  <meta property="og:description" content="滚动歌词同步 · 原版 MV 背景影像，一个纯粹的音乐播放台。">
+  <meta property="og:description" content="滚动歌词同步 · 原版 MV 背景影像 · 2008–2023 藏品编年，一个可以慢慢翻的音乐档案馆。">
   <meta property="og:image" content="https://solcat1007.github.io/gem-music-archive/images/og-cover.jpg">
   <meta property="og:url" content="https://solcat1007.github.io/gem-music-archive/">
   <meta name="twitter:card" content="summary_large_image">
@@ -23,6 +23,7 @@
   <meta name="twitter:description" content="30 首代表作在线播放 · 滚动歌词 · 原版 MV 背景">
   <meta name="twitter:image" content="https://solcat1007.github.io/gem-music-archive/images/og-cover.jpg">
   <link rel="stylesheet" type="text/css" href="./docs/theme.css?v=13">
+  <link rel="stylesheet" type="text/css" href="./docs/archive-view.css?v=1">
   <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#f5f5f5">
   <script>
@@ -50,6 +51,26 @@
 </div>
 
 <button class="theme-float" id="themeToggle" aria-label="切换深色 / 浅色主题" title="切换深色 / 浅色主题">◐</button>
+<button id="gemArchiveBtn" type="button" aria-controls="gemArchive" aria-expanded="false" title="打开藏品编年">📖 藏品编年</button>
+
+<!-- ===== 藏品编年：档案馆的收藏视图（与播放器互不干扰） ===== -->
+<section id="gemArchive" aria-label="藏品编年 · 2008–2023" hidden>
+  <header class="ga-head">
+    <div>
+      <p class="ga-eyebrow">G.E.M. MUSIC ARCHIVE · CATALOGUE</p>
+      <h1 class="ga-title">藏品编年</h1>
+      <p class="ga-sub">按发行日期排列的馆藏目录 · 专辑封面 · 曲目札记 · 可直接试听</p>
+    </div>
+    <button id="gemArchiveClose" type="button">← 返回播放台</button>
+  </header>
+  <div class="ga-intro">
+    <span class="ga-rule"></span>
+    这里不是播放列表，而是一份翻得动的收藏册：从 2008 年的出道 EP 到 2023 年的《T.I.M.E.》，
+    按发行时间把专辑、单曲与现场录音排成编年。每辑附封面与曲目札记，点「试听」回到播放台。
+  </div>
+  <div class="ga-ledger" id="gaLedger"></div>
+  <footer class="ga-foot" id="gaFoot"></footer>
+</section>
 
 <!-- ===== HeoMusic 播放器（开源壳：APlayer + 本地曲库） ===== -->
 <div id="heoMusic-page">
@@ -61,5 +82,6 @@
 <script src="./js/APlayer.min.js"></script>
 <script async data-pjax src="./js/main.js?v=3"></script>
 <script src="./docs/archive.js?v=9"></script>
+<script src="./docs/archive-view.js?v=1"></script>
 </body>
 </html>
