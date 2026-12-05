@@ -1,0 +1,104 @@
+/* ============================================================
+   G.E.M. 音乐档案馆 · 藏品编年（archive view）
+   - 与播放器舞台刻意区分：编年轴 + 馆藏目录 + 衬线标题
+   - 复用 docs/theme.css 的明暗主题令牌，不改动播放器样式
+   ============================================================ */
+
+#gemArchiveBtn {
+  position: fixed; right: 20px; bottom: 22px; z-index: 60;
+  padding: 10px 16px; border: 1px solid var(--gem-border);
+  border-radius: 999px; background: var(--gem-surface);
+  color: var(--gem-brand-deep); font: 600 13px/1.4 var(--font-ui);
+  cursor: pointer; box-shadow: 0 2px 10px rgba(20, 10, 40, .16);
+  letter-spacing: .04em; transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+#gemArchiveBtn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(20, 10, 40, .22); }
+#gemArchiveBtn:focus-visible, #gemArchiveClose:focus-visible, .ga-play:focus-visible {
+  outline: 2px solid var(--gem-brand); outline-offset: 2px;
+}
+
+#gemArchive {
+  position: fixed; inset: 0; z-index: 130; overflow-y: auto;
+  background: var(--gem-bg); color: var(--gem-text);
+  font-family: var(--font-ui);
+}
+/* 编年视图打开时收起播放台的浮动控件，避免与返回按钮重叠 */
+body.ga-open .theme-float { display: none; }
+#gemArchive[hidden] { display: none; }
+
+.ga-head {
+  position: sticky; top: 0; z-index: 2;
+  padding: 22px 24px 14px; background: var(--gem-bg);
+  border-bottom: 1px solid var(--gem-border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+}
+.ga-eyebrow { font-size: 12px; letter-spacing: .28em; color: var(--gem-brand-deep); margin: 0 0 6px; }
+.ga-title {
+  margin: 0; font: 600 26px/1.25 "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+  letter-spacing: .06em;
+}
+.ga-sub { margin: 8px 0 0; font-size: 13px; color: var(--gem-text-2); }
+#gemArchiveClose {
+  flex: none; padding: 8px 14px; border: 1px solid var(--gem-border);
+  border-radius: 999px; background: var(--gem-surface); color: var(--gem-text);
+  cursor: pointer; font: 500 13px var(--font-ui);
+}
+
+.ga-intro {
+  max-width: 860px; margin: 28px auto 0; padding: 0 24px 8px;
+  font: 15px/1.9 "Noto Serif SC", "Songti SC", Georgia, serif; color: var(--gem-text);
+}
+.ga-intro .ga-rule { display: block; width: 44px; height: 2px; background: var(--gem-brand); margin: 0 0 14px; }
+
+.ga-ledger { max-width: 860px; margin: 0 auto; padding: 0 24px 60px; }
+.ga-era {
+  position: relative; display: grid; grid-template-columns: 112px 132px 1fr; gap: 22px;
+  padding: 26px 0; border-top: 1px solid var(--gem-border);
+}
+.ga-era:first-child { border-top: 0; }
+.ga-era::before {
+  content: ""; position: absolute; left: 128px; top: 0; bottom: 0;
+  width: 1px; background: var(--gem-border);
+}
+.ga-year { text-align: right; padding-right: 6px; }
+.ga-year b { display: block; font: 600 30px/1 Georgia, serif; color: var(--gem-brand-deep); }
+.ga-year span { display: block; margin-top: 8px; font-size: 12px; color: var(--gem-text-3); }
+.ga-cat { font-size: 11px; letter-spacing: .14em; color: var(--gem-text-3); margin-top: 6px; }
+.ga-cover {
+  width: 132px; height: 132px; object-fit: cover; border-radius: 4px;
+  border: 1px solid var(--gem-border); background: var(--gem-surface);
+  box-shadow: 0 4px 14px rgba(20, 10, 40, .14);
+}
+.ga-body h3 { margin: 0; font: 600 19px/1.4 "Noto Serif SC", "Songti SC", Georgia, serif; }
+.ga-meta { margin: 4px 0 12px; font-size: 12px; color: var(--gem-text-3); letter-spacing: .04em; }
+.ga-tracks { list-style: none; margin: 0; padding: 0; }
+.ga-tracks li {
+  display: flex; align-items: baseline; gap: 10px; padding: 7px 0;
+  border-bottom: 1px dashed var(--gem-border);
+}
+.ga-tno { font: 12px Georgia, serif; color: var(--gem-text-3); width: 22px; flex: none; }
+.ga-tinfo { flex: 1; min-width: 0; }
+.ga-tname { font-size: 14px; color: var(--gem-text); }
+.ga-blurb { display: block; margin-top: 3px; font-size: 12px; line-height: 1.6; color: var(--gem-text-2); }
+.ga-play {
+  flex: none; border: 0; background: none; padding: 2px 4px; cursor: pointer;
+  color: var(--gem-brand-deep); font: 600 12px var(--font-ui);
+}
+.ga-play:hover { text-decoration: underline; }
+.ga-foot {
+  max-width: 860px; margin: 0 auto; padding: 18px 24px 48px;
+  font-size: 12px; line-height: 1.8; color: var(--gem-text-3); border-top: 1px solid var(--gem-border);
+}
+.ga-error { max-width: 860px; margin: 40px auto; padding: 0 24px; color: var(--gem-danger); }
+
+@media (max-width: 720px) {
+  .ga-head { padding: 16px 16px 12px; }
+  .ga-title { font-size: 20px; }
+  .ga-intro, .ga-ledger, .ga-foot { padding-left: 16px; padding-right: 16px; }
+  .ga-era { grid-template-columns: 1fr; gap: 10px; }
+  .ga-era::before { display: none; }
+  .ga-year { display: flex; align-items: baseline; gap: 10px; text-align: left; padding: 0; }
+  .ga-year span, .ga-cat { margin-top: 0; }
+  .ga-cover { width: 96px; height: 96px; }
+  #gemArchiveBtn { right: 14px; bottom: 14px; }
+}
